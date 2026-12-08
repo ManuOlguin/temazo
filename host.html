@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Temazo de todos los tiempos · Pantalla</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rubik+Mono+One&family=Unbounded:wght@500..900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<style>
+:root{--bg:#0b0a09;--gold:#f6c026;--gold2:#ffe08a;--line:#e9e2cf;--ink:#f4efe3;--mute:#8d8676;--red:#ff3b3b;--ok:#4fe08a;--gc:#f6c026;--disp:Unbounded,"Arial Black",sans-serif;--neon:#ff2fb3}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Bebas Neue",Impact,sans-serif;letter-spacing:.04em;overflow:hidden;user-select:none}
+button{font:inherit;letter-spacing:inherit;cursor:pointer;color:inherit}
+.sys{font-family:system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:0}
+
+/* ---------- stage ---------- */
+.stage{position:fixed;inset:0;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse at 50% -10%,#2a2112 0,#0b0a09 60%)}
+.beam{position:absolute;top:-30vh;width:60vw;height:160vh;background:conic-gradient(from 180deg at 50% 0,transparent 0 172deg,rgba(246,192,38,.10) 178deg,rgba(246,192,38,.16) 180deg,rgba(246,192,38,.10) 182deg,transparent 188deg);transform-origin:50% 0;mix-blend-mode:screen;animation:sweep 14s ease-in-out infinite alternate}
+.beam.b1{left:-10vw}.beam.b2{right:-10vw;animation-delay:-7s;filter:hue-rotate(-30deg)}
+@keyframes sweep{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+.vinyl{position:absolute;opacity:.5;border-radius:50%;background:repeating-radial-gradient(circle,#191919 0 2px,#121212 2px 5px);box-shadow:0 0 90px #000 inset,0 0 40px rgba(0,0,0,.6);animation:spin 24s linear infinite}
+.vinyl::after{content:"";position:absolute;inset:37%;border-radius:50%;background:radial-gradient(circle,#0b0a09 0 9%,var(--c) 10% 100%);opacity:.8}
+@keyframes spin{to{transform:rotate(360deg)}}
+.grain{position:absolute;inset:0;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@media (prefers-reduced-motion:reduce){.beam,.vinyl{animation:none}}
+
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;padding:22px 28px}
+#group,#duel,#round,#dmintro,#end,#draw{padding-top:68px}
+#duel,#group{padding-bottom:74px}
+.screen.on{display:flex;animation:enter .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes enter{from{opacity:0;transform:scale(.985)}}
+.title{font-family:var(--disp);line-height:.95;text-align:center;background:linear-gradient(180deg,#fff3c4,#f6c026 50%,#a87412);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 28px rgba(246,192,38,.4))}
+.btn{border:2px solid var(--line);background:rgba(0,0,0,.5);color:var(--gold);border-radius:10px;padding:10px 22px;font-size:22px;min-height:48px;transition:.15s}
+.btn:hover{border-color:var(--gold);transform:translateY(-1px)}
+.btn.pri{background:var(--gold);color:#1a1405;border-color:var(--gold);box-shadow:0 0 30px rgba(246,192,38,.35)}
+.btn.pri:hover{background:#ffd95a}
+.btn:disabled{opacity:.4;pointer-events:none}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.pill{position:fixed;border:2px solid #3a362e;background:rgba(0,0,0,.55);border-radius:999px;padding:7px 14px;font-size:17px;display:flex;align-items:center;gap:10px;z-index:30;color:var(--line)}
+.pill:hover{border-color:var(--gold)}
+.sw{width:34px;height:20px;border-radius:999px;background:#555;position:relative;transition:.2s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#eee;transition:.2s}
+.sw.on{background:var(--gold)}.sw.on::after{left:16px}
+
+/* ---------- home ---------- */
+#home .title{font-size:clamp(60px,9vw,140px);margin-top:clamp(40px,12vh,140px)}
+.title,.code,.lobbyR h2,.gnum,.dmword,.rname,.vs,.vetostamp,.slide h2,.pod .blk{font-weight:800;letter-spacing:-.01em}
+.brand{margin:clamp(36px,9vh,110px) 0 0;display:flex;flex-direction:column;align-items:center;line-height:1;font-weight:400}
+.bz{font-family:"Rubik Mono One",var(--disp);font-size:clamp(90px,14vw,230px);color:#fff;letter-spacing:.02em;text-shadow:0 0 6px #fff,0 0 22px var(--neon),0 0 50px var(--neon),0 0 110px #8b5cff;animation:neon 6s infinite}
+.bt{font-family:var(--disp);font-weight:800;font-size:clamp(18px,2.5vw,40px);letter-spacing:.32em;padding-left:.32em;margin-top:.45em;color:var(--gold);text-shadow:0 0 18px rgba(246,192,38,.55)}
+@keyframes neon{0%,17%,21%,60%,63%,100%{opacity:1}19%,61.5%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){.bz{animation:none}}
+#home .sub{font-size:26px;color:var(--line);opacity:.85;margin:14px 0 34px}
+.homebox{display:flex;flex-direction:column;gap:14px;width:min(380px,90vw)}
+.resume{display:flex;gap:8px}
+.resume input{flex:1;font:inherit;font-size:26px;letter-spacing:.3em;text-transform:uppercase;text-align:center;background:#0c0c0c;color:var(--gold);border:2px solid #555;border-radius:10px;min-height:48px}
+.resume input:focus{outline:0;border-color:var(--gold)}
+
+/* ---------- lobby ---------- */
+#lobby{flex-direction:row;gap:4vw;align-items:stretch;padding:4vh 4vw}
+.joinbox{flex:0 0 auto;width:min(420px,36vw);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
+.joinbox .k{font-size:28px;color:var(--line)}
+.code{font-family:var(--disp);font-size:clamp(70px,9vw,150px);letter-spacing:.08em;color:var(--gold);text-shadow:0 0 40px rgba(246,192,38,.5);line-height:1}
+.qr{background:#fff;border-radius:16px;padding:10px;width:min(240px,22vw);aspect-ratio:1;box-shadow:0 0 0 6px rgba(246,192,38,.35),0 0 60px rgba(246,192,38,.25)}
+.qr svg{width:100%;height:100%;display:block}
+.url{font-size:20px;color:var(--mute);word-break:break-all}
+.lobbyR{flex:1;display:flex;flex-direction:column;min-height:0}
+.lobbyR h2{font-family:var(--disp);color:var(--gold);font-size:clamp(34px,4vw,56px);margin:0 0 6px}
+.lobbyR .hint{font-size:22px;color:var(--line);opacity:.8;margin-bottom:18px}
+.plist{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px;align-content:start;overflow:auto;padding:6px}
+.pcard{display:flex;flex-direction:column;align-items:center;gap:6px;animation:popin .55s cubic-bezier(.2,1.6,.4,1)}
+.pcard .av{filter:drop-shadow(0 6px 18px rgba(0,0,0,.6));transition:.3s}
+.pcard.off{opacity:.35}
+.pcard .nm{font-size:24px}
+.pcard .ct{font-size:16px;color:var(--mute)}
+.pcard.ready .ct{color:var(--ok)}
+.pcard.ready .av{filter:drop-shadow(0 0 16px rgba(79,224,138,.6))}
+@keyframes popin{from{transform:scale(.2) rotate(-12deg);opacity:0}}
+.lobbyfoot{display:flex;align-items:center;justify-content:space-between;gap:16px;border-top:1px solid #2a2720;padding-top:14px;font-size:22px}
+.lobbyfoot b{color:var(--gold);font-weight:400}
+.sizer{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-top:1px solid #2a2720;padding:12px 0}
+.sizer .k{font-size:22px;color:var(--line)}
+.szs{display:flex;gap:8px;flex-wrap:wrap}
+.sz{border:2px solid #3a362e;background:rgba(0,0,0,.5);border-radius:12px;padding:6px 14px 5px;font-size:24px;color:var(--line);display:flex;flex-direction:column;align-items:center;line-height:1;gap:3px;min-width:78px;transition:.15s}
+.sz small{font-size:14px;color:var(--mute)}
+.sz:hover{border-color:var(--gold)}
+.sz.on{border-color:var(--gold);color:#1a1405;background:var(--gold);box-shadow:0 0 24px rgba(246,192,38,.35)}
+.sz.on small{color:#4a3a10}
+
+/* ---------- draw ---------- */
+#draw{justify-content:center}
+#draw .title{font-size:clamp(50px,7vw,110px)}
+.gtiles{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin-top:40px;max-width:1100px}
+.gtile{border:2px solid var(--c);border-radius:14px;padding:16px 22px;min-width:180px;text-align:center;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 22%,transparent),rgba(0,0,0,.4));box-shadow:0 0 30px color-mix(in srgb,var(--c) 30%,transparent);animation:popin .6s cubic-bezier(.2,1.6,.4,1) both}
+.gtile .n{font-size:54px;color:#fff;line-height:1}
+.gtile .l{font-size:20px;color:var(--line)}
+.drawsum{margin-top:30px;font-size:30px;color:var(--line)}
+.drawsum b{color:var(--gold);font-weight:400}
+
+/* ---------- group ---------- */
+.gtop{width:min(1180px,100%);display:flex;align-items:center;gap:18px;margin-bottom:6px}
+.gnum{font-family:var(--disp);font-size:clamp(34px,4vw,54px);color:var(--gold);text-shadow:0 0 24px rgba(246,192,38,.4);white-space:nowrap}
+.gchip{border-radius:999px;padding:4px 16px;font-size:22px;background:var(--gc);color:#111;box-shadow:0 0 24px color-mix(in srgb,var(--gc) 60%,transparent)}
+.gbar{flex:1;height:8px;border-radius:99px;background:#26231d;overflow:hidden}
+.gbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#fff1b8);width:0;transition:width .8s}
+.banner{font-size:clamp(24px,2.6vw,36px);min-height:44px;color:var(--line);text-align:center}
+.banner b{color:var(--gold);font-weight:400}
+.strip{display:flex;gap:10px;justify-content:center;min-height:54px;margin:4px 0 10px}
+.strip .sp{position:relative;transition:.3s;opacity:.35;filter:grayscale(1)}
+.strip .sp.v{opacity:1;filter:none;transform:translateY(-4px)}
+.strip .sp.v::after{content:"✓";position:absolute;right:-4px;bottom:-2px;background:var(--ok);color:#03140a;border-radius:50%;width:20px;height:20px;font-size:15px;display:grid;place-items:center}
+.strip .sp.off{display:none}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.4vw,22px);width:min(1180px,100%,calc((100vh - 330px) * 2.05))}
+.card{position:relative;display:flex;flex-direction:column;gap:8px;opacity:0;transform:translateY(18px) scale(.95);transition:opacity .4s,transform .4s,filter .5s}
+.card.in{opacity:1;transform:none}
+.cover{position:relative;aspect-ratio:1;border:4px solid var(--line);border-radius:12px;overflow:hidden;background:#222;padding:0;transition:.25s}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.card.playing .cover{border-color:var(--gc);box-shadow:0 0 0 3px var(--gc),0 0 40px color-mix(in srgb,var(--gc) 70%,transparent);transform:scale(1.03)}
+.eq{position:absolute;left:10px;bottom:10px;display:none;gap:3px;align-items:flex-end;height:26px}
+.eq i{width:5px;background:var(--gold);border-radius:2px;animation:eq .8s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:-.3s}.eq i:nth-child(3){animation-delay:-.6s}.eq i:nth-child(4){animation-delay:-.15s}
+@keyframes eq{0%,100%{height:5px}50%{height:26px}}
+.card.playing .eq{display:flex}
+.info{border:2px solid #3a362e;border-radius:10px;background:rgba(12,11,9,.92);padding:8px 8px 9px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:76px}
+.info .t{color:var(--gold);font-size:clamp(16px,1.5vw,22px);line-height:1.05}
+.info .a{font-size:clamp(13px,1.15vw,17px);color:var(--ink);opacity:.85}
+.vts{position:absolute;top:8px;left:8px;right:8px;display:flex;flex-wrap:wrap;gap:4px;z-index:2}
+.vts .av{width:34px;height:34px;animation:drop .5s cubic-bezier(.2,1.6,.4,1) both;filter:drop-shadow(0 3px 8px rgba(0,0,0,.7))}
+@keyframes drop{from{transform:translateY(-40px) scale(.3);opacity:0}}
+.stamp{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-12deg);font-size:clamp(26px,3vw,46px);padding:2px 16px;border:4px solid;border-radius:10px;z-index:3;display:none;white-space:nowrap;background:rgba(0,0,0,.5)}
+.card.pass .stamp{display:block;color:var(--ok);border-color:var(--ok);animation:stamp .45s cubic-bezier(.2,1.8,.4,1) both}
+.card.out .stamp{display:block;color:var(--red);border-color:var(--red);animation:stamp .45s cubic-bezier(.2,1.8,.4,1) both}
+.card.out{filter:grayscale(1) brightness(.5)}
+.card.pass .cover{border-color:var(--ok);box-shadow:0 0 0 3px var(--ok),0 0 40px rgba(79,224,138,.45)}
+@keyframes stamp{from{transform:translate(-50%,-50%) rotate(-12deg) scale(3);opacity:0}}
+.hostbar{position:fixed;right:22px;bottom:18px;display:flex;gap:10px;z-index:20}
+.hostbar .btn{font-size:19px;padding:6px 16px;min-height:42px}
+
+/* ---------- deathmatch ---------- */
+#dmintro,#round{justify-content:center;text-align:center}
+.dmword{font-family:var(--disp);font-size:clamp(56px,10vw,170px);line-height:.9;color:#fff;text-shadow:0 0 30px var(--red),0 0 80px var(--red);animation:flick 2.4s infinite}
+@keyframes flick{0%,100%{opacity:1}45%{opacity:1}47%{opacity:.4}49%{opacity:1}75%{opacity:.85}}
+.dmsub{font-size:34px;color:var(--line);margin:18px 0 30px}
+.dmsub b{color:var(--gold);font-weight:400}
+.rname{font-family:var(--disp);font-size:clamp(34px,4vw,60px);color:var(--gold);text-shadow:0 0 24px rgba(246,192,38,.4);line-height:1}
+.dsub{font-size:22px;color:var(--line);margin:4px 0 8px}
+.arena{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:3vw;width:min(1200px,100%);flex:1;max-height:calc(100vh - 210px)}
+.fighter{display:flex;flex-direction:column;align-items:center;gap:10px;transition:transform .6s cubic-bezier(.2,1.4,.4,1),filter .6s,opacity .6s}
+.fighter .cover{width:min(36vw,calc(100vh - 380px));border-width:5px}
+.fighter.playing .cover{border-color:var(--gold);box-shadow:0 0 0 4px var(--gold),0 0 60px rgba(246,192,38,.6)}
+.fighter .t{font-size:clamp(24px,2.4vw,38px);color:var(--gold);text-align:center;line-height:1}
+.fighter .a{font-size:clamp(18px,1.6vw,24px);text-align:center}
+.fighter .meta{display:flex;gap:8px;align-items:center}
+.gtag{border-radius:999px;padding:1px 10px;font-size:15px;color:#111}
+.bar{width:100%;height:14px;border-radius:99px;background:#26231d;overflow:hidden;opacity:0;transition:opacity .3s}
+.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.fighter .pct{font-size:30px;color:var(--gold);min-height:34px}
+.fighter.win{transform:scale(1.06)}
+.fighter.win .cover{border-color:var(--ok);box-shadow:0 0 0 4px var(--ok),0 0 80px rgba(79,224,138,.6)}
+.fighter.lose{filter:grayscale(1) brightness(.45);transform:scale(.9)}
+.vs{font-family:var(--disp);font-size:clamp(60px,7vw,120px);color:#fff;text-shadow:0 0 24px var(--red),0 0 60px var(--red);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.12)}}
+.dvts{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;min-height:36px}
+.dvts .av{width:34px;height:34px;animation:drop .5s cubic-bezier(.2,1.6,.4,1) both}
+.dbanner{font-size:clamp(24px,2.6vw,36px);min-height:48px;text-align:center;color:var(--line);display:flex;align-items:center;gap:14px;justify-content:center}
+.dbanner b{color:var(--gold);font-weight:400}
+.ring{width:56px;height:56px;border-radius:50%;background:conic-gradient(var(--red) var(--p,100%),#2a2620 0);display:grid;place-items:center;font-size:24px}
+.ring span{width:44px;height:44px;border-radius:50%;background:var(--bg);display:grid;place-items:center}
+.vetostamp{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-10deg);z-index:40;font-family:var(--disp);font-size:clamp(90px,14vw,240px);color:var(--red);border:12px solid var(--red);border-radius:24px;padding:0 40px;background:rgba(0,0,0,.6);text-shadow:0 0 30px var(--red);display:flex;align-items:center;gap:24px;animation:vstamp .6s cubic-bezier(.2,1.8,.4,1) both;pointer-events:none}
+.vetostamp.save{font-size:clamp(56px,8vw,150px);color:var(--ok);border-color:var(--ok);text-shadow:0 0 30px var(--ok);transform:translate(-50%,-50%) rotate(-6deg)}
+.vetostamp small{font-family:"Bebas Neue";font-size:.25em;color:#fff;display:block;text-shadow:none}
+@keyframes vstamp{from{transform:translate(-50%,-50%) rotate(-10deg) scale(4);opacity:0}}
+.shake{animation:shake .5s}
+@keyframes shake{20%{transform:translate(-14px,6px)}40%{transform:translate(12px,-8px)}60%{transform:translate(-8px,4px)}80%{transform:translate(6px,-2px)}}
+.bye{font-family:system-ui,sans-serif;letter-spacing:0;font-size:20px;color:#cfc7b5;margin-top:10px}
+
+/* ---------- end ---------- */
+#end{justify-content:center}
+.slide{display:none;flex-direction:column;align-items:center;text-align:center;width:min(1200px,100%)}
+.slide.on{display:flex;animation:enter .6s cubic-bezier(.2,.8,.2,1)}
+.slide h2{font-family:var(--disp);font-size:clamp(44px,6vw,90px);color:var(--gold);margin:0 0 20px;text-shadow:0 0 30px rgba(246,192,38,.45)}
+.champ{display:flex;gap:44px;align-items:center}
+.champ img{width:min(40vh,420px);aspect-ratio:1;border-radius:18px;border:6px solid var(--gold);box-shadow:0 0 0 6px rgba(246,192,38,.25),0 0 120px rgba(246,192,38,.6);animation:float 4s ease-in-out infinite;object-fit:cover}
+@keyframes float{50%{transform:translateY(-12px) rotate(1deg)}}
+.champ .t{font-size:clamp(44px,5vw,86px);color:var(--gold);line-height:1;text-align:left}
+.champ .a{font-size:clamp(26px,2.6vw,40px);text-align:left}
+.champ .by{font-size:22px;color:var(--line);text-align:left;margin-top:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:24px;margin-top:10px}
+.pod{display:flex;flex-direction:column;align-items:center;gap:8px;width:min(280px,26vw)}
+.pod img,.pod .av{width:min(180px,18vw);height:auto;aspect-ratio:1;border-radius:14px;border:4px solid var(--line);object-fit:cover}
+.pod .blk{width:100%;border-radius:12px 12px 0 0;background:linear-gradient(180deg,var(--gold),#7a5a10);color:#1a1405;font-family:var(--disp);font-size:60px;display:grid;place-items:center;animation:rise 1s cubic-bezier(.2,1.2,.4,1) both}
+.pod.p1 .blk{height:200px}.pod.p2 .blk{height:140px;background:linear-gradient(180deg,#d9d9d9,#6f6f6f)}.pod.p3 .blk{height:100px;background:linear-gradient(180deg,#d08a4a,#6b3c14)}
+.pod.p1 img,.pod.p1 .av{border-color:var(--gold);box-shadow:0 0 40px rgba(246,192,38,.5)}
+@keyframes rise{from{height:0}}
+.pod .t{font-size:24px;color:var(--gold);line-height:1.05}.pod .a{font-size:18px}.pod .s{font-size:16px;color:var(--mute)}
+.rest{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;margin-top:22px;font-size:20px;color:var(--line);max-width:1000px}
+.rest span b{color:var(--gold);font-weight:400}
+.olf{display:flex;flex-direction:column;gap:12px;width:min(900px,100%)}
+.orow{display:grid;grid-template-columns:60px 180px 1fr 90px;gap:14px;align-items:center;font-size:24px;text-align:left}
+.orow .av{width:56px;height:56px}
+.obar{height:22px;border-radius:99px;background:#26231d;overflow:hidden}
+.obar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#fff1b8);width:0;transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+.orow .p{color:var(--gold);font-size:30px;text-align:right}
+.orow .x{grid-column:2/5;font-family:system-ui,sans-serif;letter-spacing:0;font-size:15px;color:#bdb5a3;margin-top:-8px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;width:100%}
+.fact{border:2px solid #3a362e;border-radius:14px;background:rgba(0,0,0,.5);padding:18px;display:flex;gap:16px;align-items:center;text-align:left;animation:popin .6s both}
+.fact img{width:96px;height:96px;border-radius:10px;object-fit:cover}
+.fact .k{font-size:18px;color:var(--mute)}.fact .v{font-size:28px;color:var(--gold);line-height:1.05}.fact .d{font-family:system-ui,sans-serif;letter-spacing:0;font-size:15px;color:#d8d0bd}
+.awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;width:100%;max-height:calc(100vh - 230px);overflow:auto;padding:4px}
+.aw{border:2px solid #3a362e;border-radius:16px;background:linear-gradient(180deg,rgba(246,192,38,.10),rgba(0,0,0,.55));padding:14px;display:flex;flex-direction:column;align-items:center;gap:8px;animation:popin .6s both}
+.aw .nm{font-size:28px;color:var(--gold)}
+.pz{display:flex;gap:10px;align-items:center;text-align:left;width:100%;background:rgba(0,0,0,.4);border-radius:10px;padding:6px 10px}
+.pz .e{font-size:30px}.pz b{display:block;font-weight:400;font-size:21px;color:#fff;line-height:1.05}.pz small{font-family:system-ui,sans-serif;letter-spacing:0;font-size:13px;color:#cfc7b5}
+.endnav{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:12px;z-index:20;align-items:center;font-size:18px;color:var(--mute)}
+
+/* ---------- reactions ---------- */
+#rx{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.rxi{position:absolute;bottom:-60px;display:flex;align-items:center;gap:4px;animation:rise2 3.2s cubic-bezier(.3,.6,.4,1) forwards}
+.rxi .e{font-size:38px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6))}
+.rxi .av{width:26px;height:26px}
+@keyframes rise2{0%{transform:translateY(0) scale(.6);opacity:0}10%{opacity:1;transform:translateY(-12vh) scale(1.1)}100%{transform:translateY(-75vh) translateX(var(--dx)) scale(.9);opacity:0}}
+#toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center}
+.toast{background:rgba(0,0,0,.8);border:2px solid var(--gold);border-radius:999px;padding:6px 16px 6px 6px;display:flex;gap:10px;align-items:center;font-size:20px;animation:enter .4s both}
+.toast .av{width:34px;height:34px}
+canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:45}
+</style>
+</head>
+<body>
+<div class="stage"><div class="beam b1"></div><div class="beam b2"></div>
+  <div class="vinyl" style="--c:#b8891f;width:46vmin;height:46vmin;left:-14vmin;top:30vh"></div>
+  <div class="vinyl" style="--c:#7a2424;width:52vmin;height:52vmin;right:-16vmin;bottom:-18vh;animation-duration:36s"></div>
+  <div class="grain"></div></div>
+
+<section class="screen on" id="home">
+  <h1 class="brand" aria-label="Temazo de todos los tiempos"><span class="bz">TEMAZO</span><span class="bt">DE TODOS LOS TIEMPOS</span></h1>
+  <div class="sub">La mejor canción en español, según ustedes</div>
+  <div class="homebox">
+    <button class="btn pri" id="bCreate">Crear sala</button>
+    <div class="resume"><input id="iCode" maxlength="6" placeholder="CÓDIGO" aria-label="Código de sala para retomar"><button class="btn" id="bResume">Retomar</button></div>
+    <div class="sys" id="homeMsg" style="min-height:20px;color:#ff8a8a;font-size:15px;text-align:center"></div>
+  </div>
+</section>
+
+<section class="screen" id="lobby">
+  <div class="joinbox">
+    <div class="k">Entrá desde tu celu</div>
+    <div class="qr" id="qr"></div>
+    <div class="url sys" id="url"></div>
+    <div class="k" style="margin-top:8px">Código de sala</div>
+    <div class="code" id="code"></div>
+  </div>
+  <div class="lobbyR">
+    <h2>Sala de espera</h2>
+    <div class="hint">Elegí tu avatar y cargá entre 5 y 10 temas que no pueden faltar.</div>
+    <div class="plist" id="plist"></div>
+    <div class="sizer"><span class="k">¿Cuántas canciones?</span><div class="szs" id="sizes"></div></div>
+    <div class="lobbyfoot"><div id="lobbyInfo"></div><button class="btn pri" id="bStart" disabled>Cerrar listas y sortear grupos</button></div>
+  </div>
+</section>
+
+<section class="screen" id="draw">
+  <h1 class="title">Sorteando grupos</h1>
+  <div class="gtiles" id="gtiles"></div>
+  <div class="drawsum" id="drawsum"></div>
+</section>
+
+<section class="screen" id="group">
+  <div class="gtop"><div class="gnum" id="gNum"></div><div class="gchip" id="gGenre"></div><div class="gbar"><i id="gProg"></i></div></div>
+  <div class="banner" id="gBanner"></div>
+  <div class="strip" id="gStrip"></div>
+  <div class="grid" id="grid"></div>
+  <div class="hostbar"><button class="btn" id="gVote">Votar ya</button><button class="btn" id="gReveal">Revelar</button><button class="btn pri" id="gNext">Siguiente →</button></div>
+</section>
+
+<section class="screen" id="dmintro">
+  <div class="dmword">DEATHMATCH</div>
+  <div class="dmsub" id="dmSub"></div>
+  <button class="btn pri" id="bDm">Que empiece</button>
+</section>
+
+<section class="screen" id="round">
+  <div class="dsub" style="font-size:30px">Arranca</div>
+  <div class="dmword" id="rWord" style="font-size:clamp(70px,10vw,170px)"></div>
+  <div class="dmsub" id="rSub"></div>
+  <div class="bye" id="rBye"></div>
+  <button class="btn pri" id="bRound" style="margin-top:24px">Vamos</button>
+</section>
+
+<section class="screen" id="duel">
+  <div class="rname" id="dRound"></div>
+  <div class="dsub" id="dSub"></div>
+  <div class="arena">
+    <div class="fighter" id="fA"></div>
+    <div class="vs">VS</div>
+    <div class="fighter" id="fB"></div>
+  </div>
+  <div class="dbanner" id="dBanner"></div>
+  <div class="hostbar"><button class="btn" id="dVote">Votar ya</button><button class="btn" id="dReveal">Cerrar votación</button><button class="btn pri" id="dNext">Siguiente →</button></div>
+</section>
+
+<section class="screen" id="end">
+  <div id="slides" style="width:100%;display:flex;justify-content:center"></div>
+  <div class="endnav"><button class="btn" id="ePrev">←</button><span id="ePos"></span><button class="btn pri" id="eNext">→</button></div>
+</section>
+
+<div id="rx"></div><div id="toast"></div><canvas id="fx"></canvas>
+<button class="pill" id="fast" style="top:16px;left:16px" aria-pressed="false"><span class="sw"></span>Modo rápido</button>
+<button class="pill" id="mute" style="bottom:16px;left:16px">Sonido: sí</button>
+<button class="pill" id="roomPill" style="top:16px;right:16px;display:none"></button>
+
+<script type="module">
+import {
+  R, set, get, update, remove, onValue, onChildAdded, serverTimestamp,
+  $, $$, esc, norm, sleep, shuffle, store, newCode, CODE_RX,
+  GENRES, GENRE_COLOR, cover, preview, avatarSVG, AVATARS, sfx
+} from './shared.js';
+
+/* ================= state ================= */
+let code = null, ST = {}, P = {}, SUBS = {}, POOL = {}, BY = {}, GROUPS = [], RES = {}, DM = null, RXC = {}, RXP = {}, CAT = [];
+let fast = store.get('fast', false), muted = false, run = 0, timer = 0;
+const subs = [];               // firebase unsubscribers for the room
+let groupUnsub = null, duelUnsub = null, vetoUnsub = null;
+const audio = new Audio(); audio.preload = 'auto';
+const PREV_MS = () => (fast ? 5 : 10) * 1000;
+
+const SCREENS = ['home', 'lobby', 'draw', 'group', 'dmintro', 'round', 'duel', 'end'];
+function show(id) {
+  SCREENS.forEach(s => $('#' + s).classList.toggle('on', s === id));
+  $('#roomPill').style.display = code && id !== 'home' && id !== 'lobby' ? 'flex' : 'none';
+}
+const writeSt = patch => { Object.assign(ST, patch); return update(R(code, 'st'), patch); };
+const online = () => Object.entries(P).filter(([, p]) => p && p.on);
+const pName = pid => (P[pid] && P[pid].name) || '¿?';
+const pAv = (pid, s = 34) => avatarSVG(P[pid] ? P[pid].av : 0, s);
+const song = sid => POOL[sid] || {};
+const asArr = x => Array.isArray(x) ? x : x && typeof x === "object" ? Object.values(x) : x ? [x] : [];
+
+function setFast(v) { fast = v; store.set('fast', v); $('#fast .sw').classList.toggle('on', v); $('#fast').setAttribute('aria-pressed', v); }
+setFast(fast);
+$('#fast').onclick = () => { setFast(!fast); renderLobby(); };
+$('#mute').onclick = () => { muted = !muted; audio.muted = muted; $('#mute').textContent = 'Sonido: ' + (muted ? 'no' : 'sí'); };
+
+/* ================= home ================= */
+$('#iCode').value = store.get('host-room', '') || '';
+$('#bCreate').onclick = async () => {
+  let c; for (let i = 0; i < 6; i++) { c = newCode(); if (!(await get(R(c, 'info'))).exists()) break; }
+  await set(R(c), { info: { created: serverTimestamp(), title: 'Temazo de todos los tiempos' }, st: { ph: 'lobby' } });
+  enterRoom(c);
+};
+$('#bResume').onclick = async () => {
+  const c = $('#iCode').value.trim().toUpperCase();
+  if (!CODE_RX.test(c)) return $('#homeMsg').textContent = 'Código inválido';
+  const s = await get(R(c, 'st'));
+  if (!s.exists()) return $('#homeMsg').textContent = 'No existe esa sala';
+  enterRoom(c);
+};
+$('#iCode').onkeydown = e => { if (e.key === 'Enter') $('#bResume').click(); };
+
+async function enterRoom(c) {
+  code = c; store.set('host-room', c);
+  $('#roomPill').textContent = 'Sala ' + c;
+  subs.forEach(u => u()); subs.length = 0;
+  CAT = await fetch('catalog.json').then(r => r.json()).catch(() => []);
+  const snap = (await get(R(c))).val() || {};
+  ST = snap.st || { ph: 'lobby' }; POOL = snap.pool || {}; BY = snap.by || {}; GROUPS = snap.groups || [];
+  if (snap.info && snap.info.size != null) SIZE = +snap.info.size || 0;
+  RES = snap.res || {}; DM = snap.dm || null; RXC = snap.rxc || {}; RXP = snap.rxp || {}; P = snap.players || {};
+  if (DM) ['cur', 'nxt', 'hadBye', 'log'].forEach(k => DM[k] = DM[k] || []);
+  let first = true;
+  subs.push(onValue(R(c, 'players'), s => {
+    const old = P; P = s.val() || {};
+    if (!first) Object.keys(P).filter(k => !old[k]).forEach(k => { toast(k, 'entró a la sala'); sfx('join'); });
+    first = false; onPlayers();
+  }));
+  subs.push(onValue(R(c, 'subs'), s => { SUBS = s.val() || {}; if (ST.ph === 'lobby') renderLobby(); }));
+  subs.push(onChildAdded(R(c, 'rx'), s => { const v = s.val(); remove(s.ref); if (v && (!v.t || Date.now() - v.t < 15000)) reaction(v); }));
+  route();
+}
+function route() {
+  const ph = ST.ph;
+  if (ph === 'lobby') return showLobby();
+  if (ph === 'draw') return GROUPS.length ? startGroup(0) : showLobby();
+  if (ph === 'groups') return startGroup(ST.gi || 0, true);
+  if (ph === 'dmintro') return showDmIntro();
+  if (ph === 'duel') return DM ? (DM.i === 0 && !DM.started ? showRound() : startDuel()) : showDmIntro();
+  if (ph === 'end') return showEnd();
+}
+function onPlayers() {
+  if (ST.ph === 'lobby') renderLobby();
+  if ($('#group').classList.contains('on')) renderStrip();
+  if ($('#duel').classList.contains('on')) checkDuelVotes();
+}
+
+/* ================= lobby ================= */
+function joinURL() { return new URL('./', location.href).href + '?c=' + code; }
+function showLobby() {
+  stopAudio(); show('lobby');
+  $('#code').textContent = code;
+  const u = joinURL(); $('#url').textContent = u.replace(/^https?:\/\//, '');
+  try { const q = qrcode(0, 'M'); q.addData(u); q.make(); $('#qr').innerHTML = q.createSvgTag({ cellSize: 6, margin: 1, scalable: true }); } catch { $('#qr').textContent = ''; }
+  renderLobby();
+}
+function renderLobby() {
+  if (!$('#lobby').classList.contains('on')) return;
+  const ids = Object.keys(P).sort((a, b) => (P[a].at || 0) - (P[b].at || 0));
+  const have = new Set($$('#plist .pcard').map(e => e.dataset.p));
+  const html = ids.map(id => {
+    const p = P[id], n = Object.keys(SUBS[id] || {}).length;
+    return `<div class="pcard ${p.ready ? 'ready' : ''} ${p.on ? '' : 'off'}" data-p="${id}" style="${have.has(id) ? 'animation:none' : ''}">${avatarSVG(p.av, 110)}<div class="nm">${esc(p.name)}</div><div class="ct">${p.ready ? '¡Listo! ' : ''}${n} tema${n === 1 ? '' : 's'}</div></div>`;
+  }).join('');
+  $('#plist').innerHTML = html || '<div class="sys" style="color:var(--mute);font-size:18px">Todavía no entró nadie…</div>';
+  const extra = new Set(); Object.values(SUBS).forEach(s => Object.keys(s || {}).forEach(k => extra.add(k)));
+  const catIds = new Set(CAT.map(s => 'd' + s.dz)); let nuevos = 0; extra.forEach(k => { if (!catIds.has(k)) nuevos++; });
+  const total = CAT.length + nuevos, sizeOf = v => v ? Math.min(total, Math.max(v, extra.size)) : total;
+  $('#sizes').innerHTML = SIZES.filter(v => !v || v < total).map(v =>
+    `<button class="sz ${v === SIZE || (!v && SIZE >= total) ? 'on' : ''}" data-v="${v}">${v || `Todas (${total})`}<small>${estDur(sizeOf(v))}</small></button>`).join('');
+  const n = sizeOf(SIZE >= total ? 0 : SIZE);
+  $('#lobbyInfo').innerHTML = `<b>${ids.length}</b> jugador${ids.length === 1 ? '' : 'es'} · <b>${n}</b> temas en competencia${extra.size ? ` (los ${extra.size} de ustedes entran seguro)` : ''}`;
+  $('#bStart').disabled = !ids.length;
+}
+$('#bStart').onclick = () => doDraw();
+// how many songs enter this game (0 = all). Player songs always enter.
+const SIZES = [60, 100, 150, 250, 0];
+let SIZE = 150;
+// rough length: ~15 s per song in groups + ~45% of songs reach the deathmatch at ~50 s per duel (normal mode)
+function estDur(n) {
+  const m = Math.round(n * (fast ? 26 : 37) / 60);
+  if (m < 60) return `≈ ${Math.max(5, Math.round(m / 5) * 5)} min`;
+  let h = Math.floor(m / 60), r = Math.round(m % 60 / 15) * 15; if (r === 60) { h++; r = 0; }
+  return `≈ ${h} h${r ? ' ' + r : ''}`;
+}
+$('#sizes').addEventListener('click', e => {
+  const b = e.target.closest('.sz'); if (!b) return;
+  SIZE = +b.dataset.v; update(R(code, 'info'), { size: SIZE }); sfx('tick'); renderLobby();
+});
+// keep every player song, then fill with catalog songs: each genre keeps its catalog share (min 5, so no tiny
+// groups) and within a genre more popular songs (Deezer rank) are more likely, so every game is a bit different
+function pickPool(full, by) {
+  const all = Object.keys(full);
+  if (!SIZE || SIZE >= all.length) return full;
+  const keep = new Set(Object.keys(by).filter(s => full[s])), target = Math.max(SIZE, keep.size);
+  const rank = {}, share = {}; CAT.forEach(s => { rank['d' + s.dz] = s.r || 1e5; share[s.g] = (share[s.g] || 0) + 1; });
+  const have = {}; keep.forEach(s => { const g = full[s].g; have[g] = (have[g] || 0) + 1; });
+  const cand = {}; all.forEach(s => { if (!keep.has(s)) (cand[full[s].g] = cand[full[s].g] || []).push(s); });
+  const take = {};
+  Object.keys(cand).forEach(g => {
+    const want = Math.max(Math.round((share[g] || 0) / CAT.length * target), Math.min(5, share[g] || 0));
+    take[g] = Math.min(cand[g].length, Math.max(0, want - (have[g] || 0)));
+  });
+  let left = target - keep.size - Object.values(take).reduce((a, b) => a + b, 0);
+  for (let guard = 0; left !== 0 && guard < 2000; guard++) {
+    const gs = Object.keys(cand).filter(g => left > 0 ? take[g] < cand[g].length : take[g] + (have[g] || 0) > 5);
+    if (!gs.length) break;
+    const g = gs.sort((x, y) => (share[y] || 0) - (share[x] || 0))[guard % Math.min(3, gs.length)];
+    take[g] += left > 0 ? 1 : -1; left += left > 0 ? -1 : 1;
+  }
+  const out = {}; keep.forEach(s => out[s] = full[s]);
+  Object.entries(cand).forEach(([g, list]) => {
+    // an artist can't have more songs in a genre than 2 per group of that genre (the draw's rule)
+    const cap = 2 * Math.ceil(((have[g] || 0) + take[g]) / 8), cnt = {};
+    keep.forEach(s => { if (full[s].g === g) { const a = norm(full[s].a); cnt[a] = (cnt[a] || 0) + 1; } });
+    const order = list.map(s => ({ s, k: Math.random() ** (1 / Math.pow((rank[s] || 1e5) / 1e5, 2)) })).sort((a, b) => b.k - a.k).map(x => x.s);
+    const picked = [], skipped = [];
+    for (const s of order) {
+      if (picked.length >= take[g]) break;
+      const a = norm(full[s].a);
+      if ((cnt[a] || 0) >= cap) { skipped.push(s); continue; }
+      cnt[a] = (cnt[a] || 0) + 1; picked.push(s);
+    }
+    picked.concat(skipped.slice(0, take[g] - picked.length)).forEach(s => out[s] = full[s]);
+  });
+  return out;
+}
+
+/* ================= draw (groups by genre, max 2 per artist) ================= */
+function buildGroups(pool) {
+  const byG = {};
+  Object.entries(pool).forEach(([sid, s]) => { (byG[s.g] = byG[s.g] || []).push(sid); });
+  const placed = [];
+  for (const [g, list] of Object.entries(byG)) {
+    const k = Math.ceil(list.length / 8), groups = Array.from({ length: k }, () => []);
+    const cap = Array.from({ length: k }, (_, i) => Math.floor(list.length / k) + (i < list.length % k ? 1 : 0));
+    // most frequent artists first, so the 2-per-group cap can always be met
+    const cnt = {}; list.forEach(s => { const a = norm(pool[s].a); cnt[a] = (cnt[a] || 0) + 1; });
+    const order = shuffle([...list]).sort((x, y) => cnt[norm(pool[y].a)] - cnt[norm(pool[x].a)]);
+    for (const sid of order) {
+      const a = norm(pool[sid].a);
+      const ok = groups.map((gr, i) => ({ i, n: gr.length, same: gr.filter(x => norm(pool[x].a) === a).length }))
+        .filter(o => o.n < cap[o.i]);
+      const best = shuffle(ok).sort((x, y) => (x.same >= 2) - (y.same >= 2) || x.same - y.same || x.n - y.n)[0];
+      groups[best.i].push(sid);
+    }
+    groups.forEach((gr, j) => placed.push({ g, s: shuffle(gr), pos: (j + .5) / k + Math.random() * .08 }));
+  }
+  return placed.sort((a, b) => a.pos - b.pos).map(x => x.s);
+}
+async function doDraw() {
+  stopAudio(); show('draw');
+  let pool = {}; const by = {};
+  // same song in another version (live, remaster, other album) = same song: key by artist + base title
+  const keyOf = s => norm((s.a || '').split(/,| feat| ft\.| & | y /i)[0]) + '|' + norm(String(s.t || '').replace(/\s*[\(\[].*?[\)\]]/g, '').replace(/\s+-\s+.*$/, ''));
+  const byKey = {};
+  CAT.forEach(s => { const sid = 'd' + s.dz; pool[sid] = { dz: s.dz, t: s.t, a: s.a, al: s.al || '', g: s.g }; byKey[keyOf(s)] = sid; });
+  Object.entries(SUBS).forEach(([pid, list]) => Object.entries(list || {}).forEach(([sid0, s]) => {
+    const sid = pool[sid0] ? sid0 : (byKey[keyOf(s)] || sid0);
+    if (!pool[sid]) { pool[sid] = { dz: s.dz, t: s.t, a: s.a, al: s.al || '', g: GENRES[s.g] ? s.g : 'pop' }; byKey[keyOf(s)] = sid; }
+    (by[sid] = by[sid] || {})[pid] = true;
+  }));
+  POOL = pickPool(pool, by); BY = by; GROUPS = buildGroups(POOL); pool = POOL; RES = {}; DM = null; RXC = {}; RXP = {};
+  await update(R(code), { pool, by, groups: GROUPS, res: null, dm: null, votes: null, dv: null, veto: null, final: null, rxc: null, rxp: null });
+  await writeSt({ ph: 'draw', gn: GROUPS.length });
+  const per = {}; GROUPS.forEach(gr => { const g = pool[gr[0]].g; per[g] = (per[g] || 0) + 1; });
+  $('#gtiles').innerHTML = Object.entries(per).sort((a, b) => b[1] - a[1]).map(([g, n], i) =>
+    `<div class="gtile" style="--c:${GENRE_COLOR[g]};animation-delay:${i * .18}s"><div class="n">${n}</div><div class="l">${esc(GENRES[g])}</div></div>`).join('');
+  $('#drawsum').innerHTML = '';
+  sfx('reveal');
+  await sleep(Object.keys(per).length * 180 + 600);
+  $('#drawsum').innerHTML = `<b>${Object.keys(pool).length}</b> temas · <b>${GROUPS.length}</b> grupos · pasan todos los que reciban al menos un voto`;
+  await sleep(3800);
+  startGroup(0);
+}
+
+/* ================= audio ================= */
+let curEl = null;
+function stopAudio() { run++; clearTimeout(timer); audio.pause(); markPlaying(null); }
+function markPlaying(el) { $$('.card.playing,.fighter.playing').forEach(e => e.classList.remove('playing')); curEl = el; if (el) el.classList.add('playing'); }
+async function playSid(sid, el) {
+  const dz = song(sid).dz; if (!dz) return false;
+  let u = await preview(dz); if (!u) return false;
+  audio.src = u; markPlaying(el);
+  try { await audio.play(); } catch { }
+  return true;
+}
+audio.onerror = async () => {
+  // expired preview link: refetch once
+  const sid = audio.dataset.sid; if (!sid || audio.dataset.retried === sid) return;
+  audio.dataset.retried = sid; const u = await preview(song(sid).dz, true); if (u) { audio.src = u; audio.play().catch(() => {}); }
+};
+
+/* ================= group stage ================= */
+let gPhase = 'idle', gCur = -1, gVotes = {};
+function gCard(k) { return $('#grid').children[k]; }
+async function startGroup(gi, resume) {
+  stopAudio(); const my = run;
+  if (groupUnsub) { groupUnsub(); groupUnsub = null; }
+  const sids = GROUPS[gi]; if (!sids) return showDmIntro();
+  const g = song(sids[0]).g;
+  document.documentElement.style.setProperty('--gc', GENRE_COLOR[g] || '#f6c026');
+  show('group');
+  $('#gNum').textContent = `Grupo ${gi + 1}/${GROUPS.length}`;
+  $('#gGenre').textContent = GENRES[g] || g;
+  $('#gProg').style.width = (gi / GROUPS.length * 100) + '%';
+  $('#grid').innerHTML = sids.map((sid, k) => { const s = song(sid); return `<div class="card" data-sid="${sid}">
+    <button class="cover" data-k="${k}" aria-label="Escuchar ${esc(s.t)}"><img src="${esc(cover(s.al))}" alt=""><span class="eq"><i></i><i></i><i></i><i></i></span><div class="vts"></div></button>
+    <div class="stamp">${''}</div>
+    <div class="info"><div class="t">${esc(s.t)}</div><div class="a">${esc(s.a)}</div></div></div>`; }).join('');
+  $$('#grid .cover').forEach(b => b.onclick = e => { if (gPhase === 'listen') return; e.stopPropagation(); toggleCard(+b.dataset.k); });
+  gVotes = {}; renderStrip();
+  groupUnsub = onValue(R(code, 'votes/' + gi), s => { gVotes = s.val() || {}; renderStrip(); if (gPhase === 'vote') checkGroupVotes(); });
+  if (resume && RES[gi]) { await writeSt({ ph: 'groups', gi, gn: GROUPS.length, gstep: 'reveal', now: null }); $$('#grid .card').forEach(c => c.classList.add('in')); return revealGroup(true); }
+  const hasVotes = resume && Object.keys((await get(R(code, 'votes/' + gi))).val() || {}).length;
+  if (my !== run) return;
+  await writeSt({ ph: 'groups', gi, gn: GROUPS.length, gstep: hasVotes ? 'vote' : 'listen', now: null });
+  if (hasVotes) { $$('#grid .card').forEach(c => c.classList.add('in')); return toVote(); }
+  gPhase = 'listen'; gCur = -1;
+  $('#gBanner').innerHTML = 'Escuchen… <b>click</b> salta, <b>mantener</b> salta todo';
+  // warm up the next group's previews
+  (GROUPS[gi + 1] || []).forEach(sid => preview(song(sid).dz));
+  nextPreview();
+}
+function nextPreview(all) {
+  clearTimeout(timer); const my = run;
+  const n = $('#grid').children.length;
+  if (all) return toVote();
+  gCur++;
+  if (gCur >= n) return toVote();
+  const el = gCard(gCur); el.classList.add('in');
+  const sid = el.dataset.sid;
+  $('#gBanner').innerHTML = `Escuchando <b>${gCur + 1}/${n}</b>`;
+  update(R(code, 'st'), { now: sid }); ST.now = sid;
+  audio.dataset.sid = sid;
+  playSid(sid, el).then(ok => { if (my !== run) return; if (!ok) timer = setTimeout(() => nextPreview(), 900); });
+  timer = setTimeout(() => nextPreview(), PREV_MS());
+}
+function toggleCard(k) {
+  const el = gCard(k), sid = el.dataset.sid;
+  if (curEl === el && !audio.paused) { audio.pause(); markPlaying(null); return; }
+  audio.dataset.sid = sid; playSid(sid, el);
+}
+async function toVote() {
+  clearTimeout(timer); audio.pause(); markPlaying(null);
+  gPhase = 'vote'; $$('#grid .card').forEach(c => c.classList.add('in'));
+  await writeSt({ gstep: 'vote', now: null });
+  sfx('tick');
+  renderStrip(); checkGroupVotes();
+}
+function renderStrip() {
+  if (!$('#group').classList.contains('on')) return;
+  const ids = Object.keys(P).sort((a, b) => (P[a].at || 0) - (P[b].at || 0));
+  $('#gStrip').innerHTML = ids.map(id => `<div class="sp ${gVotes[id] ? 'v' : ''} ${P[id].on || gVotes[id] ? '' : 'off'}" title="${esc(P[id].name)}">${avatarSVG(P[id].av, 46)}</div>`).join('');
+  if (gPhase === 'vote') {
+    const on = online().length, done = Object.keys(gVotes).length;
+    $('#gBanner').innerHTML = `¡A votar desde el celu! <b>${done}/${Math.max(on, done)}</b>`;
+  }
+}
+let revealT = 0;
+function checkGroupVotes() {
+  const on = online().map(([k]) => k);
+  clearTimeout(revealT);
+  if (on.length && on.every(k => gVotes[k])) revealT = setTimeout(() => { if (gPhase === 'vote') revealGroup(); }, 1100);
+}
+async function revealGroup(already) {
+  if (gPhase === 'reveal' && !already) return;
+  gPhase = 'reveal'; clearTimeout(revealT);
+  const gi = ST.gi, sids = GROUPS[gi];
+  let res = RES[gi];
+  if (!already || !res) {
+    const v = (await get(R(code, 'votes/' + gi))).val() || {}; gVotes = v;
+    res = {}; sids.forEach(s => res[s] = 0);
+    Object.values(v).forEach(arr => asArr(arr).forEach(s => { if (s in res) res[s]++; }));
+    RES[gi] = res;
+    await set(R(code, 'res/' + gi), res);
+    await writeSt({ gstep: 'reveal', now: null });
+  }
+  stopAudio();
+  const voters = {}; Object.entries(gVotes).forEach(([pid, arr]) => asArr(arr).forEach(s => (voters[s] = voters[s] || []).push(pid)));
+  const passN = sids.filter(s => res[s] > 0).length;
+  $('#gBanner').innerHTML = passN ? `Pasan <b>${passN}</b> de ${sids.length}` : 'Nadie votó… ¡quedan todos afuera!';
+  sfx('reveal');
+  for (let k = 0; k < sids.length; k++) {
+    const el = gCard(k), sid = sids[k]; el.classList.add('in');
+    el.querySelector('.vts').innerHTML = (voters[sid] || []).map((pid, i) => `<span style="animation-delay:${i * .12}s">${pAv(pid, 34)}</span>`).join('');
+    el.querySelector('.stamp').textContent = res[sid] > 0 ? 'CLASIFICA' : 'AFUERA';
+    await sleep(already ? 0 : 140);
+    el.classList.add(res[sid] > 0 ? 'pass' : 'out');
+  }
+  if (!already) { sfx(passN ? 'win' : 'out'); if (passN) burst(60); }
+  $('#gProg').style.width = ((gi + 1) / GROUPS.length * 100) + '%';
+  // replay the most voted song quietly while everyone looks
+  const top = [...sids].sort((a, b) => res[b] - res[a])[0];
+  if (res[top] > 0) { const i = sids.indexOf(top); audio.dataset.sid = top; playSid(top, gCard(i)); }
+}
+$('#gVote').onclick = () => { if (gPhase === 'listen') nextPreview(true); };
+$('#gReveal').onclick = () => { if (gPhase === 'vote') revealGroup(); };
+$('#gNext').onclick = () => { if (gPhase === 'reveal') { const gi = ST.gi + 1; gi < GROUPS.length ? startGroup(gi) : showDmIntro(); } else if (gPhase === 'vote') revealGroup(); else nextPreview(true); };
+
+/* click = skip one, hold = skip all (group and duel listening) */
+let holdT = 0, held = false;
+['#group', '#duel'].forEach(id => {
+  $(id).addEventListener('pointerdown', e => {
+    if (e.button !== 0 || e.target.closest('.hostbar,.pill')) return;
+    const listening = (id === '#group' && gPhase === 'listen') || (id === '#duel' && dPhase === 'listen');
+    if (!listening) return;
+    held = false; holdT = setTimeout(() => { held = true; id === '#group' ? nextPreview(true) : duelNext(true); }, 450);
+  });
+  $(id).addEventListener('pointerup', e => {
+    if (e.target.closest('.hostbar,.pill')) return;
+    const listening = (id === '#group' && gPhase === 'listen') || (id === '#duel' && dPhase === 'listen');
+    if (!listening) return;
+    clearTimeout(holdT); if (!held) id === '#group' ? nextPreview() : duelNext();
+  });
+});
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.code === 'Space') { e.preventDefault(); if (audio.paused) audio.play().catch(() => {}); else audio.pause(); }
+  if (e.key === 'ArrowRight' || e.key === 'Enter') {
+    if ($('#group').classList.contains('on')) $('#gNext').click();
+    else if ($('#duel').classList.contains('on')) $('#dNext').click();
+    else if ($('#end').classList.contains('on')) $('#eNext').click();
+  }
+  if (e.key === 'ArrowLeft' && $('#end').classList.contains('on')) $('#ePrev').click();
+  if (e.key === 'f') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
+});
+
+/* ================= deathmatch ================= */
+const roundName = (n, r) => n <= 2 ? 'Final' : n <= 4 ? 'Semifinal' : n <= 8 ? 'Cuartos de final' : n <= 16 ? 'Octavos de final' : n <= 32 ? 'Dieciseisavos' : `Ronda ${r}`;
+const saveDM = () => set(R(code, 'dm'), DM);
+const alive = () => DM ? DM.cur.length - DM.i + DM.nxt.length : 0;
+function qualifiers() {
+  const q = [];
+  GROUPS.forEach((gr, gi) => gr.forEach(s => { if (RES[gi] && RES[gi][s] > 0) q.push(s); }));
+  return q;
+}
+async function showDmIntro() {
+  stopAudio(); if (groupUnsub) { groupUnsub(); groupUnsub = null; }
+  RES = (await get(R(code, 'res'))).val() || RES;
+  const q = qualifiers();
+  await writeSt({ ph: 'dmintro', now: null, left: q.length });
+  show('dmintro');
+  $('#dmSub').innerHTML = `<b>${q.length}</b> temas sobrevivieron a la fase de grupos.<br>Duelos uno contra uno hasta que quede uno solo.`;
+  $('#bDm').onclick = () => {
+    DM = { round: 1, cur: shuffle([...q]), nxt: [], i: 0, hadBye: [], log: [] };
+    newRound();
+  };
+}
+function newRound() {
+  if (DM.cur.length <= 1) return champion(DM.cur[0] || DM.nxt[0]);
+  const n = DM.cur.length; DM.nxt = []; DM.i = 0; DM.bye = null; DM.started = false;
+  if (n % 2) {
+    let bi = DM.cur.findIndex(s => !DM.hadBye.includes(s)); if (bi < 0) bi = n - 1;
+    DM.bye = DM.cur.splice(bi, 1)[0]; DM.hadBye.push(DM.bye); DM.nxt.push(DM.bye);
+  }
+  DM.name = roundName(n, DM.round); DM.vetoable = n > 8;
+  saveDM(); showRound();
+}
+async function showRound() {
+  stopAudio(); show('round');
+  await writeSt({ ph: 'duel', now: null, left: alive(), duel: { k: '', a: '', b: '', rn: DM.name, i: 0, n: DM.cur.length / 2, step: 'intro', w: null, vetoOpen: false, vetoBy: null } });
+  $('#rWord').textContent = DM.name.toUpperCase();
+  $('#rSub').innerHTML = `<b>${alive()}</b> temas · ${DM.cur.length / 2} duelo${DM.cur.length / 2 === 1 ? '' : 's'}${DM.vetoable ? ' · <b>se puede salvar</b>' : ''}`;
+  const b = DM.bye && song(DM.bye);
+  $('#rBye').textContent = b ? `${b.t} (${b.a}) pasa directo por sorteo.` : '';
+  sfx('reveal');
+  $('#bRound').onclick = () => { DM.started = true; saveDM(); startDuel(); };
+}
+let dPhase = 'idle', dVotes = {}, dWin = null, dVetoBy = null, vetoTimer = 0;
+function fighterHTML(sid) {
+  const s = song(sid);
+  return `<button class="cover"><img src="${esc(cover(s.al))}" alt=""><span class="eq"><i></i><i></i><i></i><i></i></span></button>
+    <div class="t">${esc(s.t)}</div><div class="meta"><span class="a">${esc(s.a)}</span><span class="gtag" style="background:${GENRE_COLOR[s.g]}">${esc(GENRES[s.g] || '')}</span></div>
+    <div class="bar"><i></i></div><div class="pct"></div><div class="dvts"></div>`;
+}
+async function startDuel() {
+  stopAudio(); const my = run;
+  [duelUnsub, vetoUnsub].forEach(u => u && u()); duelUnsub = vetoUnsub = null; clearInterval(vetoTimer);
+  if (DM.i >= DM.cur.length) { DM.cur = shuffle(DM.nxt); DM.round++; return newRound(); }
+  const a = DM.cur[DM.i], b = DM.cur[DM.i + 1], k = `r${DM.round}d${DM.i / 2 + 1}`;
+  dWin = null; dVetoBy = null; dVotes = {};
+  show('duel');
+  $('#dRound').textContent = DM.name;
+  $('#dSub').textContent = `Duelo ${DM.i / 2 + 1} de ${DM.cur.length / 2} · quedan ${alive()} temas`;
+  $('#fA').className = 'fighter'; $('#fB').className = 'fighter';
+  $('#fA').innerHTML = fighterHTML(a); $('#fB').innerHTML = fighterHTML(b);
+  $('#fA .cover').onclick = e => { if (dPhase === 'listen') return; e.stopPropagation(); duelToggle(a, $('#fA')); };
+  $('#fB .cover').onclick = e => { if (dPhase === 'listen') return; e.stopPropagation(); duelToggle(b, $('#fB')); };
+  await writeSt({ ph: 'duel', now: null, left: alive(), duel: { k, a, b, rn: DM.name, i: DM.i / 2 + 1, n: DM.cur.length / 2, step: 'listen', w: null, vetoOpen: false, vetoBy: null } });
+  if (my !== run) return;
+  duelUnsub = onValue(R(code, 'dv/' + k), s => { dVotes = s.val() || {}; renderDuelVotes(); checkDuelVotes(); });
+  // warm up the next duel
+  [DM.cur[DM.i + 2], DM.cur[DM.i + 3]].filter(Boolean).forEach(s => preview(song(s).dz));
+  const existing = Object.keys((await get(R(code, 'dv/' + k))).val() || {}).length;
+  if (existing) return duelToVote();
+  dPhase = 'listen'; dStep = -1; duelNext();
+}
+let dStep = -1;
+function duelNext(all) {
+  clearTimeout(timer); const my = run;
+  if (all) return duelToVote();
+  dStep++;
+  if (dStep > 1) return duelToVote();
+  const sid = dStep ? ST.duel.b : ST.duel.a, el = dStep ? $('#fB') : $('#fA');
+  $('#dBanner').innerHTML = `Suena <b>${dStep ? 'el retador' : 'el primero'}</b>… click salta`;
+  update(R(code, 'st'), { now: sid }); ST.now = sid; audio.dataset.sid = sid;
+  playSid(sid, el).then(ok => { if (my !== run) return; if (!ok) timer = setTimeout(() => duelNext(), 900); });
+  timer = setTimeout(() => duelNext(), PREV_MS());
+}
+function duelToggle(sid, el) {
+  if (curEl === el && !audio.paused) { audio.pause(); markPlaying(null); return; }
+  audio.dataset.sid = sid; playSid(sid, el);
+}
+async function duelToVote() {
+  clearTimeout(timer); audio.pause(); markPlaying(null);
+  dPhase = 'vote';
+  ST.duel.step = 'vote'; await writeSt({ duel: ST.duel, now: null });
+  sfx('tick'); renderDuelVotes(); checkDuelVotes();
+}
+function renderDuelVotes() {
+  if (dPhase !== 'vote') return;
+  const on = online().length, done = Object.keys(dVotes).length;
+  $('#dBanner').innerHTML = `¡Voten! <b>${done}/${Math.max(on, done)}</b>`;
+}
+let dRevealT = 0;
+function checkDuelVotes() {
+  if (dPhase !== 'vote') return;
+  const on = online().map(([k]) => k); clearTimeout(dRevealT);
+  if (on.length && on.every(k => dVotes[k])) dRevealT = setTimeout(() => duelResult(), 900);
+}
+async function duelResult() {
+  if (dPhase !== 'vote') return;
+  dPhase = 'result'; clearTimeout(dRevealT); const my = run;
+  const v = (await get(R(code, 'dv/' + ST.duel.k))).val() || {}; dVotes = v;
+  const va = Object.values(v).filter(x => x === 'a').length, vb = Object.values(v).filter(x => x === 'b').length, tot = va + vb;
+  const { a, b } = ST.duel;
+  ['a', 'b'].forEach(side => {
+    const el = side === 'a' ? $('#fA') : $('#fB'), n = side === 'a' ? va : vb;
+    el.querySelector('.bar').style.opacity = 1;
+    requestAnimationFrame(() => el.querySelector('.bar i').style.width = (tot ? n / tot * 100 : 0) + '%');
+    el.querySelector('.pct').textContent = tot ? `${Math.round(n / tot * 100)}% · ${n} voto${n === 1 ? '' : 's'}` : '0 votos';
+    el.querySelector('.dvts').innerHTML = Object.entries(v).filter(([, x]) => x === side).map(([pid], i) => `<span style="animation-delay:${i * .1}s">${pAv(pid, 34)}</span>`).join('');
+  });
+  let tie = false;
+  if (va === vb) { tie = true; dWin = Math.random() < .5 ? a : b; } else dWin = va > vb ? a : b;
+  await sleep(1100); if (my !== run) return;
+  setWinner(dWin);
+  $('#dBanner').innerHTML = tie ? `¡Empate! La moneda eligió a <b>${esc(song(dWin).t)}</b>` : `Gana <b>${esc(song(dWin).t)}</b>`;
+  sfx('win'); burst(40);
+  ST.duel.va = va; ST.duel.vb = vb;
+  audio.dataset.sid = dWin; playSid(dWin, dWin === a ? $('#fA') : $('#fB'));
+  const canVeto = DM.vetoable && online().some(([, p]) => (p.veto || 0) > 0);
+  ST.duel.step = 'result'; ST.duel.w = dWin; ST.duel.vetoOpen = !!canVeto;
+  await writeSt({ duel: ST.duel });
+  if (!canVeto) { timer = setTimeout(() => { if (my === run) finishDuel(); }, 4500); return; }
+  // veto window
+  const VETO_S = 4; let left = VETO_S;
+  const loser = dWin === a ? b : a;
+  $('#dBanner').innerHTML += ` <span class="ring" id="vring" style="--p:100%"><span>${left}</span></span> ¿Alguien <b style="color:var(--ok)">salva</b> a ${esc(song(loser).t)}?`;
+  vetoUnsub = onValue(R(code, 'veto/' + ST.duel.k), s => { const x = s.val(); if (x && x.p && !dVetoBy) applyVeto(x.p); });
+  vetoTimer = setInterval(async () => {
+    left--; const r = $('#vring'); if (r) { r.style.setProperty('--p', (left / VETO_S * 100) + '%'); r.querySelector('span').textContent = left; }
+    sfx('tick');
+    if (left <= 0) {
+      clearInterval(vetoTimer);
+      if (!dVetoBy) { ST.duel.vetoOpen = false; await writeSt({ duel: ST.duel }); timer = setTimeout(() => { if (my === run) finishDuel(); }, 1500); }
+    }
+  }, 1000);
+}
+function setWinner(w) {
+  const aWin = w === ST.duel.a;
+  $('#fA').classList.toggle('win', aWin); $('#fA').classList.toggle('lose', !aWin);
+  $('#fB').classList.toggle('win', !aWin); $('#fB').classList.toggle('lose', aWin);
+}
+async function applyVeto(pid) {
+  if (dVetoBy || dPhase !== 'result') return;
+  const my = run;
+  // salvada: the loser also goes through to the next round; the winner is unchanged
+  dVetoBy = pid; clearInterval(vetoTimer); clearTimeout(timer);
+  const saved = dWin === ST.duel.a ? ST.duel.b : ST.duel.a;
+  ST.duel.sv = saved; ST.duel.vetoOpen = false; ST.duel.vetoBy = pid;
+  await writeSt({ duel: ST.duel });
+  sfx('reveal'); setTimeout(() => sfx('win'), 250); burst(60);
+  const st = document.createElement('div'); st.className = 'vetostamp save';
+  st.innerHTML = `${avatarSVG(P[pid] ? P[pid].av : 0, 140)}<div>¡SALVADA!<small>${esc(pName(pid))} rescató a ${esc(song(saved).t)}</small></div>`;
+  document.body.appendChild(st); setTimeout(() => st.remove(), 2600);
+  ['#fA', '#fB'].forEach(s => { $(s).classList.add('win'); $(s).classList.remove('lose'); });
+  $('#dBanner').innerHTML = `🛟 <b style="color:var(--ok)">SALVADA</b> de ${esc(pName(pid))}: <b>${esc(song(saved).t)}</b> también pasa de ronda`;
+  audio.dataset.sid = saved; playSid(saved, saved === ST.duel.a ? $('#fA') : $('#fB'));
+  timer = setTimeout(() => { if (my === run) finishDuel(); }, 4200);
+}
+let finishing = false;
+async function finishDuel() {
+  if (finishing || dPhase !== 'result') return; finishing = true;
+  try {
+    clearInterval(vetoTimer); clearTimeout(timer);
+    const d = ST.duel;
+    const saved = dVetoBy ? (dWin === d.a ? d.b : d.a) : null;
+    DM.log.push({ k: d.k, r: DM.name, a: d.a, b: d.b, w: dWin, va: d.va || 0, vb: d.vb || 0, v: dVetoBy || null, s: saved });
+    DM.nxt.push(dWin); if (saved) DM.nxt.push(saved); DM.i += 2; dPhase = 'idle';
+    if (DM.i >= DM.cur.length) { DM.cur = shuffle(DM.nxt); DM.round++; await saveDM(); newRound(); }
+    else { await saveDM(); startDuel(); }
+  } finally { finishing = false; }
+}
+$('#dVote').onclick = () => { if (dPhase === 'listen') duelNext(true); };
+$('#dReveal').onclick = () => { if (dPhase === 'vote') duelResult(); };
+$('#dNext').onclick = () => {
+  if (dPhase === 'listen') duelNext(true);
+  else if (dPhase === 'vote') duelResult();
+  else if (dPhase === 'result' && !ST.duel.vetoOpen) finishDuel();
+};
+
+/* ================= end & stats ================= */
+function computeStats(champ) {
+  const sids = Object.keys(POOL);
+  const gv = {}; Object.values(RES).forEach(r => Object.entries(r || {}).forEach(([s, n]) => gv[s] = (gv[s] || 0) + n));
+  const wins = {}; DM.log.forEach(l => wins[l.w] = (wins[l.w] || 0) + 1);
+  const dvs = {}; DM.log.forEach(l => { dvs[l.a] = (dvs[l.a] || 0) + l.va; dvs[l.b] = (dvs[l.b] || 0) + l.vb; });
+  const depth = {}; sids.forEach(s => depth[s] = (gv[s] > 0 ? 1 : 0) + (wins[s] || 0) + (s === champ ? 1 : 0));
+  const max = Math.max(1, ...Object.values(depth));
+  const rankSongs = [...sids].sort((x, y) => depth[y] - depth[x] || (dvs[y] || 0) - (dvs[x] || 0) || (gv[y] || 0) - (gv[x] || 0));
+  const art = {}; sids.forEach(s => { const a = POOL[s].a, k = norm(a); (art[k] = art[k] || { a, d: [] }).d.push(depth[s]); });
+  const artists = Object.values(art).filter(x => x.d.length >= 2).map(x => ({ a: x.a, n: x.d.length, avg: x.d.reduce((p, c) => p + c, 0) / x.d.length, best: Math.max(...x.d) }))
+    .sort((x, y) => y.avg - x.avg || y.best - x.best || y.n - x.n);
+  // what each player voted in the group stage
+  const voted = {}; // pid -> Set(sid)
+  return { depth, max, rankSongs, artists, gv, wins, dvs, voted };
+}
+// Funny end-of-game awards: each player gets 1 to 4, written to final/players/{pid}/premios
+function awards(players, S, champ, allVotes, dvAll, rxp) {
+  const ids = Object.keys(players), give = {};
+  ids.forEach(p => give[p] = []);
+  const add = (p, pr, e, t, d) => give[p] && give[p].push({ pr, e, t, d });
+  const best = (list, f, min = -Infinity) => { const v = list.filter(p => f(p) != null && f(p) > min).sort((a, b) => f(b) - f(a)); return v.length && (v.length === 1 || f(v[0]) !== f(v[1])) ? v[0] : null; };
+  const st = s => `«${song(s).t}»`;
+  const withV = ids.filter(p => players[p].olfatoN);
+  let p = best(withV, x => players[x].olfato); if (p) add(p, 1, '🏆', 'Olfato de oro', 'Los temas que votó llegaron más lejos que los de nadie');
+  if (withV.length >= 3) { p = best(withV, x => -players[x].olfato); if (p) add(p, 3, '🐈‍⬛', 'Mufa oficial', 'Tema que votaba, tema que se moría'); }
+  p = best(ids.filter(x => players[x].aporteN), x => players[x].aporte); if (p) add(p, 2, '💎', 'Cazatalentos', 'Los temas que trajo fueron los que más lejos llegaron');
+  ids.forEach(x => {
+    const voted = S.voted[x] && S.voted[x].has(champ), brought = BY[champ] && BY[champ][x];
+    if (voted || brought) add(x, 0, '👑', 'Corona compartida', brought ? `Trajo al campeón: ${st(champ)}` : `Votó al campeón en grupos: ${st(champ)}`);
+  });
+  DM.log.filter(l => l.v).forEach(l => { const sv = l.s || (l.w === l.a ? l.b : l.a); add(l.v, 1, '🛟', 'Ángel de la guarda', `Salvó a ${st(sv)}${sv === champ ? ' ¡y salió campeón!' : ''}`); });
+  // lonely vote: song that passed the group with only this player's vote
+  const lonely = {}; Object.entries(allVotes).forEach(([gi, g]) => Object.entries(g || {}).forEach(([x, arr]) => asArr(arr).forEach(s => { if (RES[gi] && RES[gi][s] === 1) { if (!lonely[x] || S.depth[s] > S.depth[lonely[x]]) lonely[x] = s; } })));
+  p = best(Object.keys(lonely), x => S.depth[lonely[x]], 1); if (p) add(p, 2, '🦄', 'Voto solitario de oro', `Salvó solo a ${st(lonely[p])} y llegó lejísimo`);
+  // duels: voting with the majority or against it
+  const dstat = {}; DM.log.forEach(l => Object.entries(dvAll[l.k] || {}).forEach(([x, side]) => { const d = dstat[x] = dstat[x] || { n: 0, m: 0 }; d.n++; const maj = l.va === l.vb ? null : (l.va > l.vb ? 'a' : 'b'); if (side === maj) d.m++; }));
+  const dIds = Object.keys(dstat).filter(x => dstat[x].n >= 5);
+  if (dIds.length >= 2) {
+    p = best(dIds, x => dstat[x].m / dstat[x].n); if (p) add(p, 4, '🐑', 'Ovejita', `Votó con la mayoría en el ${Math.round(dstat[p].m / dstat[p].n * 100)}% de los duelos`);
+    p = best(dIds, x => 1 - dstat[x].m / dstat[x].n); if (p) add(p, 4, '🤘', 'Contreras', `Fue contra la corriente en el ${Math.round((1 - dstat[p].m / dstat[p].n) * 100)}% de los duelos`);
+  }
+  p = best(Object.keys(rxp).filter(x => give[x]), x => rxp[x], 9); if (p) add(p, 3, '🔥', 'Emoji compulsivo', `Tiró ${rxp[p]} reacciones`);
+  ids.forEach(x => { if (P[x] && P[x].dbl === 0) add(x, 5, '✌️', 'Doble o nada', 'Quemó los 3 votos dobles'); });
+  // genre authority: best average for the songs they voted in a genre (2+ votes)
+  const byGenre = {}; ids.forEach(x => [...(S.voted[x] || [])].forEach(s => { const g = song(s).g; const o = ((byGenre[g] = byGenre[g] || {})[x] = byGenre[g][x] || []); o.push(S.depth[s]); }));
+  Object.entries(byGenre).forEach(([g, m]) => { const c = Object.keys(m).filter(x => m[x].length >= 2); const avg = x => m[x].reduce((a, b) => a + b, 0) / m[x].length; const w = best(c, avg, 1); if (w) add(w, 6, '🎓', `Autoridad en ${GENRES[g] || g}`, `Sus votos de ${(GENRES[g] || g).toLowerCase()} fueron los que más lejos llegaron`); });
+  // fan of an artist + fallback so everybody gets something
+  ids.forEach(x => {
+    const cnt = {}; [...(S.voted[x] || [])].forEach(s => { const a = song(s).a; cnt[a] = (cnt[a] || 0) + 1; });
+    const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
+    if (top && top[1] >= 3) add(x, 7, '🎸', `Fan número uno de ${top[0]}`, `Votó ${top[1]} temas de ${top[0]}`);
+    if (!give[x].length) add(x, 9, '🎤', 'Presente', 'Vino, votó y bancó la noche entera');
+  });
+  ids.forEach(x => { players[x].premios = give[x].sort((a, b) => a.pr - b.pr).slice(0, 4).map(({ e, t, d }) => ({ e, t, d })); });
+}
+async function champion(sid) {
+  stopAudio();
+  const allVotes = (await get(R(code, 'votes'))).val() || {};
+  const S = computeStats(sid);
+  Object.values(allVotes).forEach(g => Object.entries(g || {}).forEach(([pid, arr]) => asArr(arr).forEach(s => (S.voted[pid] = S.voted[pid] || new Set()).add(s))));
+  const pct = list => list.length ? Math.round(list.reduce((p, s) => p + S.depth[s], 0) / list.length / S.max * 100) : null;
+  const players = {};
+  Object.keys(P).forEach(pid => {
+    const v = [...(S.voted[pid] || [])], brought = Object.keys(BY).filter(s => BY[s][pid]);
+    const mine = [...new Set([...v, ...brought])].sort((x, y) => S.depth[y] - S.depth[x]);
+    players[pid] = { olfato: pct(v), olfatoN: v.length, aporte: pct(brought), aporteN: brought.length, mejor: mine[0] || null, peor: mine[mine.length - 1] || null };
+  });
+  const order = Object.keys(players).sort((a, b) => (players[b].olfato || 0) - (players[a].olfato || 0));
+  order.forEach((pid, i) => players[pid].rank = i + 1);
+  const rx = (await get(R(code, 'rxc'))).val() || RXC;
+  const dvAll = (await get(R(code, 'dv'))).val() || {};
+  const rxp = (await get(R(code, 'rxp'))).val() || RXP;
+  awards(players, S, sid, allVotes, dvAll, rxp);
+  const final = { champ: sid, songs: S.rankSongs.slice(0, 10), artists: S.artists.slice(0, 10).map(a => ({ a: a.a, avg: +a.avg.toFixed(2), n: a.n })), players, rx, at: Date.now() };
+  await set(R(code, 'final'), final);
+  await writeSt({ ph: 'end', now: null, duel: null, left: 1 });
+  showEnd(final, S);
+}
+let slideI = 0, slideN = 0;
+async function showEnd(final, S) {
+  stopAudio();
+  if (!final) final = (await get(R(code, 'final'))).val();
+  if (!final) return;
+  if (!S) { const vs = (await get(R(code, 'votes'))).val() || {}; S = computeStats(final.champ); Object.values(vs).forEach(g => Object.entries(g || {}).forEach(([pid, arr]) => asArr(arr).forEach(s => (S.voted[pid] = S.voted[pid] || new Set()).add(s)))); }
+  show('end');
+  const c = song(final.champ), byC = Object.keys(BY[final.champ] || {});
+  const votersC = Object.keys(S.voted).filter(pid => S.voted[pid].has(final.champ));
+  const songs = final.songs.map(song);
+  const roundOf = s => { const d = S.depth[s]; return d === S.max ? 'Campeón' : d === 0 ? 'Grupos' : ''; };
+  const podSong = (sid, i) => { const s = song(sid); return `<div class="pod p${i + 1}"><img src="${esc(cover(s.al, 250))}" alt=""><div class="t">${esc(s.t)}</div><div class="a">${esc(s.a)}</div><div class="s">${S.wins[sid] || 0} duelos ganados</div><div class="blk">${i + 1}</div></div>`; };
+  const podOrder = [1, 0, 2];
+  const pl = Object.entries(final.players || {}).sort((a, b) => (b[1].olfato || 0) - (a[1].olfato || 0));
+  const pla = Object.entries(final.players || {}).filter(([, x]) => x.aporteN).sort((a, b) => (b[1].aporte || 0) - (a[1].aporte || 0));
+  // fun facts
+  const rx = final.rx || {}; const hot = Object.keys(rx).sort((a, b) => rx[b] - rx[a])[0];
+  const solo = Object.keys(S.gv).filter(s => S.gv[s] === 1).sort((a, b) => S.depth[b] - S.depth[a])[0];
+  const soloBy = solo && Object.keys(S.voted).find(pid => S.voted[pid].has(solo));
+  const vetos = DM.log.filter(l => l.v);
+  const closest = [...DM.log].filter(l => l.va + l.vb > 1).sort((x, y) => Math.abs(x.va - x.vb) - Math.abs(y.va - y.vb) || (y.va + y.vb) - (x.va + x.vb))[0];
+  const facts = [];
+  if (hot) facts.push(`<div class="fact"><img src="${esc(cover(song(hot).al, 250))}" alt=""><div><div class="k">El que más reacciones sacó</div><div class="v">${esc(song(hot).t)}</div><div class="d">${rx[hot]} reacciones · ${esc(song(hot).a)}</div></div></div>`);
+  if (solo) facts.push(`<div class="fact"><img src="${esc(cover(song(solo).al, 250))}" alt=""><div><div class="k">El salvado solitario</div><div class="v">${esc(song(solo).t)}</div><div class="d">Pasó con un solo voto${soloBy ? ` (${esc(pName(soloBy))})` : ''} y ganó ${S.wins[solo] || 0} duelos</div></div></div>`);
+  vetos.forEach(l => facts.push(`<div class="fact">${pAv(l.v, 96)}<div><div class="k">Salvada de ${esc(pName(l.v))} · ${esc(l.r)}</div><div class="v">${esc(song(l.s || (l.w === l.a ? l.b : l.a)).t)}</div><div class="d">siguió en carrera junto a ${esc(song(l.w).t)}</div></div></div>`));
+  if (closest) facts.push(`<div class="fact"><img src="${esc(cover(song(closest.w).al, 250))}" alt=""><div><div class="k">El duelo más parejo · ${esc(closest.r)}</div><div class="v">${esc(song(closest.a).t)} vs ${esc(song(closest.b).t)}</div><div class="d">${closest.va} a ${closest.vb}</div></div></div>`);
+  const slides = [
+    `<div class="slide"><h2>Campeón</h2><div class="champ"><img src="${esc(cover(c.al, 1000))}" alt=""><div><div class="t">${esc(c.t)}</div><div class="a">${esc(c.a)}</div>
+      ${votersC.length ? `<div class="by">Lo votaron en grupos: ${votersC.map(p => pAv(p, 40) + esc(pName(p))).join(' ')}</div>` : ''}
+      ${byC.length ? `<div class="by">Lo trajo: ${byC.map(p => pAv(p, 40) + esc(pName(p))).join(' ')}</div>` : ''}</div></div></div>`,
+    `<div class="slide"><h2>Podio de canciones</h2><div class="podium">${podOrder.map(i => final.songs[i] ? podSong(final.songs[i], i) : '').join('')}</div>
+      <div class="rest">${final.songs.slice(3, 10).map((s, i) => `<span><b>${i + 4}.</b> ${esc(song(s).t)} · ${esc(song(s).a)}</span>`).join('')}</div></div>`,
+    !final.artists.length ? "" : `<div class="slide"><h2>Podio de artistas</h2><div class="podium">${podOrder.map(i => { const a = final.artists[i]; if (!a) return ''; const best = Object.keys(POOL).filter(s => norm(POOL[s].a) === norm(a.a)).sort((x, y) => S.depth[y] - S.depth[x])[0]; return `<div class="pod p${i + 1}"><img src="${esc(cover(song(best).al, 250))}" alt=""><div class="t">${esc(a.a)}</div><div class="s">promedio ${a.avg.toFixed(2)} · ${a.n} temas</div><div class="blk">${i + 1}</div></div>`; }).join('')}</div>
+      <div class="rest">${final.artists.slice(3, 10).map((a, i) => `<span><b>${i + 4}.</b> ${esc(a.a)}</span>`).join('')}</div>
+      <div class="sys" style="color:var(--mute);margin-top:16px">Promedio de hasta dónde llegaron sus temas (artistas con 2 o más).</div></div>`,
+    `<div class="slide"><h2>¿Quién tuvo más olfato?</h2><div class="olf">${pl.map(([pid, x]) => `<div class="orow">${pAv(pid, 56)}<div>${esc(pName(pid))}</div><div class="obar"><i data-w="${x.olfato || 0}"></i></div><div class="p">${x.olfato ?? '–'}%</div>
+      <div class="x">${x.olfatoN} temas votados · su mejor: ${x.mejor ? esc(song(x.mejor).t) : '–'} · su peor: ${x.peor ? esc(song(x.peor).t) : '–'}</div></div>`).join('')}</div>
+      <div class="sys" style="color:var(--mute);margin-top:16px">Hasta dónde llegaron, en promedio, los temas que votó cada uno en la fase de grupos.</div></div>`,
+    pla.length ? `<div class="slide"><h2>Los que trajeron</h2><div class="olf">${pla.map(([pid, x]) => `<div class="orow">${pAv(pid, 56)}<div>${esc(pName(pid))}</div><div class="obar"><i data-w="${x.aporte || 0}"></i></div><div class="p">${x.aporte ?? '–'}%</div>
+      <div class="x">${x.aporteN} temas aportados</div></div>`).join('')}</div>
+      <div class="sys" style="color:var(--mute);margin-top:16px">Qué tan lejos llegaron los temas que cargó cada uno antes de jugar.</div></div>` : '',
+    `<div class="slide"><h2>Premios de la noche</h2><div class="awards">${Object.entries(final.players || {}).map(([pid, x], i) => `<div class="aw" style="animation-delay:${i * .12}s">${pAv(pid, 84)}<div class="nm">${esc(pName(pid))}</div>${(x.premios || []).map(a => `<div class="pz"><span class="e">${a.e}</span><div><b>${esc(a.t)}</b><small>${esc(a.d)}</small></div></div>`).join("")}</div>`).join("")}</div></div>`,
+    facts.length ? `<div class="slide"><h2>Lo que dejó la noche</h2><div class="facts">${facts.join('')}</div></div>` : ''
+  ].filter(Boolean);
+  $('#slides').innerHTML = slides.join(''); slideN = slides.length; slideI = 0; goSlide(0);
+  audio.dataset.sid = final.champ; playSid(final.champ, null);
+}
+function goSlide(i) {
+  slideI = Math.max(0, Math.min(slideN - 1, i));
+  $$('#slides .slide').forEach((s, j) => s.classList.toggle('on', j === slideI));
+  $('#ePos').textContent = `${slideI + 1} / ${slideN}`;
+  const cur = $$('#slides .slide')[slideI];
+  setTimeout(() => cur.querySelectorAll('.obar i').forEach(b => b.style.width = b.dataset.w + '%'), 120);
+  if (slideI === 0) { sfx('win'); burst(220); }
+  else sfx('reveal');
+}
+$('#ePrev').onclick = () => goSlide(slideI - 1);
+$('#eNext').onclick = () => goSlide(slideI + 1);
+
+/* ================= reactions, toasts, confetti ================= */
+let rxSave = 0;
+function reaction(v) {
+  const el = document.createElement('div'); el.className = 'rxi';
+  el.style.left = (6 + Math.random() * 88) + 'vw'; el.style.setProperty('--dx', (Math.random() * 120 - 60) + 'px');
+  el.innerHTML = `<span class="e">${esc(v.e)}</span>${P[v.p] ? avatarSVG(P[v.p].av, 26) : ''}`;
+  $('#rx').appendChild(el); setTimeout(() => el.remove(), 3300);
+  const target = ST.now || (ST.duel && ST.duel.w);
+  if (v.p) RXP[v.p] = (RXP[v.p] || 0) + 1;
+  if (target) RXC[target] = (RXC[target] || 0) + 1;
+  clearTimeout(rxSave); rxSave = setTimeout(() => update(R(code), { rxc: RXC, rxp: RXP }), 2500);
+}
+function toast(pid, txt) {
+  const t = document.createElement('div'); t.className = 'toast';
+  t.innerHTML = `${P[pid] ? avatarSVG(P[pid].av, 34) : ''}<span><b style="color:var(--gold);font-weight:400">${esc(pName(pid))}</b> ${esc(txt)}</span>`;
+  $('#toast').appendChild(t); setTimeout(() => t.remove(), 3200);
+}
+const fx = $('#fx'), ctx = fx.getContext('2d'); let parts = [], fxOn = false;
+function burst(n) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  fx.width = innerWidth; fx.height = innerHeight;
+  const cols = ['#f6c026', '#ffe08a', '#ff4d6d', '#4fe08a', '#3fa2ff', '#ffffff'];
+  for (let i = 0; i < n; i++) parts.push({ x: innerWidth / 2 + (Math.random() - .5) * innerWidth * .6, y: innerHeight * .35, vx: (Math.random() - .5) * 14, vy: -Math.random() * 14 - 4, s: 5 + Math.random() * 7, r: Math.random() * 6, vr: (Math.random() - .5) * .3, c: cols[Math.random() * cols.length | 0], l: 120 + Math.random() * 60 });
+  if (!fxOn) { fxOn = true; requestAnimationFrame(tick); }
+}
+function tick() {
+  ctx.clearRect(0, 0, fx.width, fx.height);
+  parts = parts.filter(p => p.l-- > 0 && p.y < fx.height + 40);
+  for (const p of parts) { p.vy += .35; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); ctx.restore(); }
+  if (parts.length) requestAnimationFrame(tick); else { fxOn = false; ctx.clearRect(0, 0, fx.width, fx.height); }
+}
+$('#roomPill').onclick = () => { if (confirmLeave()) { stopAudio(); show('home'); } };
+function confirmLeave() { return true; }
+</script>
+</body>
+</html>
