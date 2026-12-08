@@ -450,10 +450,14 @@ const pct = v => (v == null || isNaN(v)) ? null : Math.round(+v <= 1 ? +v * 100 
 
 /* ================= catalog ================= */
 const catBy = new Map(), catByName = new Map();
+// Another edition of the same song (remaster, live, artist with or without "Los") counts as already in the collection.
+const nArt = a => norm(String(a || '').split(/,|&| feat\.? | ft\.? /i)[0].replace(/^\s*(los|las|la|el|the)\s+/i, ''));
+const nTit = t => norm(String(t || '').replace(/\s*[([].*$/, '').replace(/\s+-\s+.*$/, '')) || norm(t);
+const nameKey = s => nArt(s.a) + '|' + nTit(s.t);
 const catReady = fetch('./catalog.json', { cache: 'no-cache' })
   .then(r => r.ok ? r.json() : []).catch(() => [])
-  .then(a => { for (const s of (Array.isArray(a) ? a : [])) { if (!s || s.dz == null) continue; catBy.set(String(s.dz), s); catByName.set(norm(s.a) + '|' + norm(s.t), s); } schedule(); });
-const inCat = s => s && (catBy.get(String(s.dz)) || catByName.get(norm(s.a) + '|' + norm(s.t))) || null;
+  .then(a => { for (const s of (Array.isArray(a) ? a : [])) { if (!s || s.dz == null) continue; catBy.set(String(s.dz), s); const k = nameKey(s); if (!catByName.has(k)) catByName.set(k, s); } schedule(); });
+const inCat = s => s && (catBy.get(String(s.dz)) || catByName.get(nameKey(s))) || null;
 const song = sid => {
   if (!sid) return null;
   return S.pool[sid] || (V(`subs/${PID}`) || {})[sid] || pend.find(p => 'd' + p.dz === sid) || catBy.get(String(sid).slice(1)) || null;
