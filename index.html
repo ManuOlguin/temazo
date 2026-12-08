@@ -174,7 +174,7 @@ input[readonly]{opacity:.7}
 .chip.mini:disabled{opacity:.9}
 input:focus-visible{outline:none}
 .need{width:100%;font-family:var(--txt);letter-spacing:0;font-size:13.5px;color:#ffcf5a;font-weight:600}
-.incat{font-family:var(--txt);letter-spacing:0;font-size:12.5px;color:#5ee6a0;font-weight:600}
+.incat{display:inline-block;align-self:flex-start;margin-top:3px;font-family:var(--txt);letter-spacing:.02em;font-size:11.5px;color:#0b2a17;background:#5ee6a0;border-radius:999px;padding:2px 8px 1px;font-weight:700}
 .tag{display:inline-block;font-size:13px;padding:2px 7px 0;border-radius:6px;background:var(--gold);color:#1a1405;letter-spacing:.08em;vertical-align:2px;margin-left:4px}
 .tag.v{background:#fff;color:#111}
 
@@ -794,6 +794,7 @@ function scrLobby() {
   const el = mk(`<div class="body">
     <h1 class="title sm">Tus temas</h1>
     <p class="lead">Elegí entre <b>5 y 10</b> canciones para llevar a la competencia. ¡Que se note tu gusto!</p>
+    <p class="lead" style="font-size:14px;color:#b3ab98">Los que digan <b style="color:#5ee6a0">YA ESTÁ</b> ya están en la colección: sumá mejor los que falten. Si igual lo agregás, entra seguro a la partida.</p>
     <div class="meter" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<i class="${i < 5 ? 'req' : ''}"></i>`).join('')}</div>
     <p class="count" id="lcount" role="status"></p>
     <div id="lsearch">
@@ -850,7 +851,7 @@ function scrLobby() {
     if (!results.length) { $res.innerHTML = `<li class="empty">No encontré nada con eso 🤔 Probá con otro nombre.</li>`; return; }
     $res.innerHTML = results.map((r, i) => {
       const c = inCat(r);
-      return `<li class="song" style="--i:${i}">${coverImg({ ...r, g: c && c.g }, 120)}<span class="meta"><b class="t">${esc(r.t)}</b><span class="a">${esc(r.a)}</span>${c ? `<span class="incat">en el catálogo ✓ · si lo sumás, entra seguro</span>` : ''}</span><button class="ib add" type="button" data-i="${i}" aria-label="Agregar ${esc(r.t)} de ${esc(r.a)}">+</button></li>`;
+      return `<li class="song" style="--i:${i}">${coverImg({ ...r, g: c && c.g }, 120)}<span class="meta"><b class="t">${esc(r.t)}</b><span class="a">${esc(r.a)}</span>${c ? `<span class="incat">✓ YA ESTÁ EN LA COLECCIÓN</span>` : ''}</span><button class="ib add" type="button" data-i="${i}" aria-label="Agregar ${esc(r.t)} de ${esc(r.a)}">+</button></li>`;
     }).join('');
     syncResults();
   }
@@ -891,7 +892,7 @@ function scrLobby() {
   function liHTML(i, ready) {
     const c = inCat(i) && GENRES[(inCat(i) || {}).g] ? inCat(i) : null;
     let extra = '';
-    if (c) extra = `<span class="incat">en el catálogo ✓ · ${esc(GENRES[c.g])}</span>`;
+    if (c) extra = `<span class="incat">✓ YA ESTÁ EN LA COLECCIÓN · ${esc(GENRES[c.g])}</span>`;
     let chips = '';
     if (!c) {
       if (i.g && GENRES[i.g] && expanded !== i.sid) extra = `<button class="chip mini" type="button" aria-pressed="true" data-chg="${i.sid}" style="--acc:${gcol(i.g)}" ${ready ? 'disabled' : ''} aria-label="Género: ${esc(GENRES[i.g])}${ready ? '' : '. Tocá para cambiar'}">${esc(GENRES[i.g])}${ready ? '' : ' ✎'}</button>`;
