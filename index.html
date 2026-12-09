@@ -202,6 +202,10 @@ input:focus-visible{outline:none}
 @keyframes neon{0%,17%,21%,60%,63%,100%{opacity:1}19%,61.5%{opacity:.5}}
 @media (prefers-reduced-motion:reduce){.bz{animation:none}}
 .logo .vwrap{--vs:min(76px,20vw)}
+.solo{display:flex;align-items:center;gap:10px;margin:12px 0 2px;padding:10px 14px;border-radius:14px;border:1.5px solid rgba(246,192,38,.45);background:rgba(246,192,38,.07);color:var(--ink);text-decoration:none;font-family:var(--txt);letter-spacing:0;font-size:14.5px}
+.solo b{color:var(--gold)}
+.solo span:first-child{font-size:22px}
+.solo i{margin-left:auto;font-style:normal;font-size:24px;color:var(--gold)}
 .avgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .avb{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px 7px;border-radius:16px;border:2px solid transparent;background:rgba(255,255,255,.035);min-height:104px;transition:transform .15s,border-color .2s,background .2s,box-shadow .2s}
 .avb .av{width:100%;max-width:62px;height:auto;border-radius:50%;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
@@ -431,8 +435,8 @@ import {
   db, R, ref, set, get, update, remove, push, onValue, onDisconnect, runTransaction, serverTimestamp,
   $, $$, esc, norm, store, myId, CODE_RX, GENRES, GENRE_COLOR, EMOJIS, cover, searchSongs, AVATARS, avatarSVG, avatarURL, sfx,
   watchUpdates, keepAwake
-} from './shared.js?v=261209025202';
-const BUILD = '261209025202'; // set by the publish script, together with version.txt and the import above
+} from './shared.js?v=261209115154';
+const BUILD = '261209115154'; // set by the publish script, together with version.txt and the import above
 
 /* ================= state ================= */
 const PID = myId();
@@ -630,7 +634,7 @@ function showJoin(code = '') {
   let sel = meNow ? meNow.av : store.get('av', null), roomOk = !!editing, players = {}, tc = editing ? CODE : '';
   const el = mk(`<div class="body">
     <div class="logo">${vinylHTML('sm')}<h1 class="brand" aria-label="Temazo de todos los tiempos"><span class="bz">TEMAZO</span><span class="bt">DE TODOS LOS TIEMPOS</span></h1></div>
-    ${editing ? '<p class="lead">Cambiá tu nombre o avatar.</p>' : '<p class="lead">Entrá a la sala con el código que aparece en la pantalla grande.</p>'}
+    ${editing ? '<p class="lead">Cambiá tu nombre o avatar.</p>' : '<p class="lead">Entrá a la sala con el código que aparece en la pantalla grande.</p><a class="solo" href="./solo.html"><span>🎧</span><span>¿Sin pantalla grande? <b>Jugá solo</b> desde este celu</span><i aria-hidden="true">›</i></a>'}
     <label class="fld"><span>CÓDIGO DE SALA</span><input id="jc" maxlength="6" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="ABCD" ${editing ? 'readonly' : ''}></label>
     <p id="jst" class="hint" role="status"></p>
     <label class="fld"><span>TU NOMBRE</span><input id="jn" maxlength="14" autocomplete="nickname" enterkeyhint="done" placeholder="¿Cómo te dicen?"></label>

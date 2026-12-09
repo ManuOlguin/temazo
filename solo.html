@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f0e0c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Temazo de todos los tiempos · Modo solo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rubik+Mono+One&family=Unbounded:wght@500..900&display=swap" rel="stylesheet">
+<style>
+@property --acc{syntax:'<color>';inherits:true;initial-value:#f6c026}
+:root{--bg:#0f0e0c;--bg2:#151515;--gold:#f6c026;--gold2:#c9971c;--ink:#f4efe3;--mute:#b3ab98;--line:rgba(233,226,207,.14);--red:#ff3b3b;
+  --ui:"Bebas Neue",Impact,"Arial Narrow",sans-serif;--disp:Unbounded,"Arial Black",sans-serif;--neon:#ff2fb3;--txt:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;overscroll-behavior:none}
+body{--acc:#f6c026;transition:--acc .9s ease;font-family:var(--ui);letter-spacing:.04em;display:flex;flex-direction:column;height:100vh;height:100dvh;-webkit-user-select:none;user-select:none}
+input{-webkit-user-select:text;user-select:text}
+button{font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:disabled{cursor:default}
+:focus{outline:none}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+h1:focus,h1:focus-visible{outline:none}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- stage background ---------- */
+.bgfx{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;
+  background:radial-gradient(120% 55% at 50% -12%,rgba(246,192,38,.17),transparent 62%),
+  radial-gradient(90% 45% at 50% 112%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 72%),
+  linear-gradient(#151311,#0b0a09)}
+.bgfx .rec{position:absolute;width:150vmax;aspect-ratio:1;left:50%;top:62%;transform:translateX(-50%);border-radius:50%;opacity:.55;
+  background:radial-gradient(circle,transparent 0 14%,#0a0a09 14.3% 15%,transparent 15.3%),repeating-radial-gradient(circle,#171513 0 1.5px,#0e0d0c 2px 5px);
+  -webkit-mask:linear-gradient(transparent,#000 30%);mask:linear-gradient(transparent,#000 30%)}
+.bgfx .rec::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 10%,rgba(255,255,255,.05) 14%,transparent 20% 55%,rgba(255,255,255,.04) 62%,transparent 70%);animation:spin 40s linear infinite}
+.bgfx .beam{position:absolute;top:-10%;width:40vw;height:80vh;background:linear-gradient(180deg,rgba(246,192,38,.10),transparent 80%);filter:blur(18px);transform-origin:top center}
+.bgfx .beam.l{left:-8vw;transform:rotate(-22deg);animation:sway 9s ease-in-out infinite alternate}
+.bgfx .beam.r{right:-8vw;transform:rotate(22deg);animation:sway2 11s ease-in-out infinite alternate}
+@keyframes sway{to{transform:rotate(-8deg)}}@keyframes sway2{to{transform:rotate(8deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- header ---------- */
+#top{position:relative;z-index:3;display:flex;align-items:center;gap:8px;min-height:calc(56px + var(--sat));
+  padding:calc(4px + var(--sat)) calc(10px + var(--sar)) 4px calc(14px + var(--sal));
+  background:linear-gradient(rgba(15,14,12,.96),rgba(15,14,12,.7));border-bottom:1px solid var(--line);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.room{display:flex;flex-direction:column;line-height:.92}
+.room small{font-size:12px;color:var(--mute);letter-spacing:.2em}
+.room b{font-size:25px;color:var(--gold);font-weight:400;letter-spacing:.14em;text-shadow:0 0 14px rgba(246,192,38,.45)}
+.tstat{flex:1;display:flex;justify-content:center;gap:6px}
+.badge{display:inline-flex;align-items:center;gap:5px;border:1.5px solid rgba(246,192,38,.55);border-radius:999px;padding:3px 10px 2px;font-size:15px;color:var(--gold);background:rgba(246,192,38,.07);white-space:nowrap}
+.badge b{font-weight:400;font-size:18px;color:#fff}
+.badge.red{border-color:rgba(255,80,80,.65);color:#ff8d8d;background:rgba(255,59,59,.08)}
+.badge.save{border-color:rgba(79,224,138,.65);color:#7ff0ad;background:rgba(79,224,138,.08)}
+.badge.zero{opacity:.45}
+.badge.bump{animation:pop .45s}
+/* ---------- screens ---------- */
+#stage{position:relative;flex:1;z-index:1;overflow:hidden}
+.scr{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  display:flex;flex-direction:column;padding:18px calc(16px + var(--sar)) 22px calc(16px + var(--sal));
+  opacity:0;transform:translateX(36px) scale(.985);transition:opacity .4s ease,transform .55s cubic-bezier(.2,.9,.25,1)}
+body.nopad .scr{padding-bottom:calc(22px + var(--sab))}
+.scr.in{opacity:1;transform:none}
+.scr.out{opacity:0;transform:translateX(-36px) scale(.985);pointer-events:none}
+.scr.hasfoot,body.nopad .scr.hasfoot{padding-bottom:0}
+.body{flex:1;display:flex;flex-direction:column;width:100%;max-width:520px;margin:0 auto}
+.center{margin:auto;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;width:100%;max-width:520px;padding:6px 0}
+.sticky{position:sticky;bottom:0;z-index:2;margin:14px calc(-16px - var(--sar)) 0 calc(-16px - var(--sal));padding:16px calc(16px + var(--sar)) 14px calc(16px + var(--sal));
+  background:linear-gradient(rgba(15,14,12,0),rgba(15,14,12,.92) 30%,#0f0e0c)}
+body.nopad .sticky{padding-bottom:calc(14px + var(--sab))}
+.sticky .in{max-width:520px;margin:0 auto}
+
+/* ---------- type ---------- */
+.title{font-family:var(--disp);font-weight:800;font-size:clamp(32px,10.5vw,50px);line-height:1;margin:0;letter-spacing:-.01em;text-align:center;
+  background:linear-gradient(180deg,#fff4c9 0%,#f6c026 52%,#a87412 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 18px rgba(246,192,38,.35))}
+.title.sm{font-size:clamp(26px,8.4vw,38px)}
+.title.huge{font-size:clamp(48px,16vw,80px)}
+.title.blood{background-image:linear-gradient(180deg,#ffe0d6 0%,#ff3b3b 50%,#6e0b0b 100%);filter:drop-shadow(0 0 22px rgba(255,59,59,.45))}
+.kick{font-size:16px;letter-spacing:.32em;color:var(--mute);margin:0}
+.lead{font-family:var(--txt);letter-spacing:0;font-size:15.5px;line-height:1.45;color:#ddd5c3;margin:6px 0 0;text-align:center}
+.lead b{color:var(--gold);font-weight:700}
+.fine{font-family:var(--txt);letter-spacing:0;font-size:13px;color:var(--mute);text-align:center;margin:8px 0 0}
+.lbl{font-weight:400;font-size:21px;color:var(--gold);margin:24px 0 10px;letter-spacing:.1em;display:flex;align-items:center;gap:10px}
+.lbl::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(246,192,38,.5),transparent)}
+.lbl small{color:var(--mute);font-size:16px}
+.shimmer{margin:0;font-size:24px;letter-spacing:.12em;background:linear-gradient(90deg,#9a927f 0%,#9a927f 35%,#fff6d6 50%,#9a927f 65%,#9a927f 100%) 0 0/250% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:shim 2.4s linear infinite}
+.shimmer .em,.shimmer b{color:#fff;-webkit-text-fill-color:#fff;font-weight:400}
+.shimmer b{color:var(--gold);-webkit-text-fill-color:var(--gold)}
+@keyframes shim{from{background-position:125% 0}to{background-position:-125% 0}}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:10px 22px;border-radius:16px;border:2px solid rgba(233,226,207,.35);
+  background:rgba(255,255,255,.04);font-size:24px;color:var(--ink);transition:transform .12s,box-shadow .2s,background .2s,opacity .2s,filter .2s}
+.btn:active:not(:disabled){transform:scale(.96)}
+.btn.pri{background:linear-gradient(180deg,#ffdf6e,#f6c026 55%,#d9a114);color:#1a1405;border-color:#ffe797;box-shadow:0 6px 0 #8a6510,0 12px 34px rgba(246,192,38,.35)}
+.btn.pri:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 #8a6510,0 6px 18px rgba(246,192,38,.3)}
+.btn.pri:not(:disabled){animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 6px 0 #8a6510,0 12px 44px rgba(246,192,38,.6)}}
+.btn:disabled{opacity:.45;box-shadow:none;filter:grayscale(.5)}
+.btn.big{width:100%;font-size:30px;min-height:64px;letter-spacing:.08em}
+.btn.ghost{border-color:rgba(246,192,38,.5);color:var(--gold);font-size:20px;min-height:50px}
+.ib{flex:none;width:48px;height:48px;border-radius:14px;border:2px solid var(--gold);background:rgba(246,192,38,.12);color:var(--gold);font-size:30px;line-height:1;display:grid;place-items:center;transition:transform .15s,background .2s}
+.ib:active:not(:disabled){transform:scale(.88)}
+.ib.done{border-color:#3ddc84;color:#3ddc84;background:rgba(61,220,132,.12);animation:pop .35s}
+.ib:disabled:not(.done){opacity:.3}
+.ib.rm{border-color:rgba(233,226,207,.25);color:var(--mute);background:transparent;font-size:20px}
+.hint{font-family:var(--txt);letter-spacing:0;font-size:14px;color:var(--mute);margin:8px 2px 0;min-height:20px;text-align:center}
+.hint.ok{color:#5ee6a0}.hint.bad{color:#ff8a8a}
+.eq{display:inline-flex;align-items:flex-end;gap:3px;height:20px;flex:none}
+.eq i{display:block;width:4px;height:100%;border-radius:2px;background:var(--acc);transform-origin:50% 100%;animation:eq .8s ease-in-out infinite alternate;box-shadow:0 0 8px color-mix(in srgb,var(--acc) 60%,transparent)}
+.eq i:nth-child(1){animation-duration:.62s}.eq i:nth-child(2){animation-duration:.94s;animation-delay:-.3s}
+.eq i:nth-child(3){animation-duration:.71s;animation-delay:-.5s}.eq i:nth-child(4){animation-duration:.86s;animation-delay:-.2s}.eq i:nth-child(5){animation-duration:.58s;animation-delay:-.4s}
+.eq.big{height:46px;gap:6px}.eq.big i{width:8px;border-radius:4px}
+.eq.gold i{background:var(--gold)}
+@keyframes eq{0%{transform:scaleY(.14)}100%{transform:scaleY(1)}}
+/* ---------- pills / chips ---------- */
+.ghead{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.gpill{display:inline-flex;align-items:center;gap:6px;padding:4px 13px 2px;border-radius:999px;border:1.5px solid var(--acc);color:var(--acc);font-size:18px;letter-spacing:.08em;background:rgba(0,0,0,.35);white-space:nowrap}
+.gpill.solid{background:var(--acc);color:#0f0e0c;box-shadow:0 0 18px color-mix(in srgb,var(--acc) 45%,transparent)}
+.gpill.gold{--acc:var(--gold)}
+.chips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;padding-top:4px}
+.chip{min-height:44px;padding:4px 14px 2px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--acc) 70%,transparent);background:rgba(0,0,0,.3);color:var(--ink);font-size:18px;letter-spacing:.05em;transition:transform .12s,background .2s}
+.chip::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acc);margin-right:7px;vertical-align:1px}
+.chip[aria-pressed=true]{background:var(--acc);color:#0f0e0c;border-color:var(--acc);box-shadow:0 0 16px color-mix(in srgb,var(--acc) 50%,transparent);animation:pop .3s}
+.chip[aria-pressed=true]::before{background:#0f0e0c}
+.chip:active{transform:scale(.94)}
+/* ---------- song rows ---------- */
+.song{display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:12px;padding:8px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line);text-align:left;width:100%}
+.cv{position:relative;display:block;width:100%;aspect-ratio:1;border-radius:10px;overflow:hidden;flex:none;
+  background:radial-gradient(circle,var(--acc,#f6c026) 0 14%,#000 15% 17%,transparent 18%),repeating-radial-gradient(circle,#252525 0 1.5px,#141414 2px 4px);box-shadow:0 4px 14px rgba(0,0,0,.55)}
+.cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.meta{display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.meta .t{font-weight:400;font-size:21px;line-height:1.02;color:var(--ink);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.meta .a{font-family:var(--txt);letter-spacing:0;font-size:13.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.mylist .song{animation:rin .35s both}
+.mylist .song.needs{border-color:rgba(255,207,90,.55);background:rgba(255,207,90,.06)}
+.empty{font-family:var(--txt);letter-spacing:0;font-size:14.5px;color:var(--mute);text-align:center;padding:22px 10px;border:1.5px dashed var(--line);border-radius:16px}
+@keyframes rin{from{opacity:0;transform:translateY(10px)}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
+
+/* ---------- join ---------- */
+.logo{display:flex;align-items:center;gap:14px;justify-content:center;margin:6px 0 4px}
+.logo .title{font-size:clamp(26px,7.8vw,38px);text-align:left}
+.brand{margin:0;display:flex;flex-direction:column;align-items:flex-start;line-height:1;font-weight:400}
+.bz{font-family:"Rubik Mono One",var(--disp);font-size:clamp(38px,11.5vw,54px);color:#fff;text-shadow:0 0 4px #fff,0 0 14px var(--neon),0 0 32px var(--neon),0 0 70px #8b5cff;animation:neon 6s infinite}
+.bt{font-family:var(--disp);font-weight:800;font-size:clamp(10px,2.9vw,13.5px);letter-spacing:.24em;margin-top:.55em;color:var(--gold);text-shadow:0 0 12px rgba(246,192,38,.5)}
+@keyframes neon{0%,17%,21%,60%,63%,100%{opacity:1}19%,61.5%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){.bz{animation:none}}
+
+/* ---------- solo ---------- */
+#top .back{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);color:var(--ink);text-decoration:none;font-size:22px;background:rgba(255,255,255,.03)}
+#top .ub{flex:none;min-height:40px;padding:4px 12px 2px;border-radius:12px;border:1.5px solid rgba(246,192,38,.5);background:rgba(246,192,38,.07);color:var(--gold);font-size:17px}
+#top .ub:disabled{opacity:.3}
+.scr{animation:sin .45s cubic-bezier(.2,.9,.25,1) both}
+@keyframes sin{from{opacity:0;transform:translateX(30px) scale(.985)}}
+.resume{margin-top:18px;border:1.5px solid rgba(246,192,38,.55);border-radius:18px;padding:14px;background:rgba(246,192,38,.07);display:flex;flex-direction:column;gap:10px;text-align:center}
+.resume p{margin:0;font-family:var(--txt);letter-spacing:0;font-size:14.5px;color:#ddd5c3}
+.resume p b{color:var(--gold)}
+.szs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sz{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 6px;border-radius:14px;border:2px solid var(--line);background:rgba(255,255,255,.04);font-size:24px;line-height:1}
+.sz small{font-family:var(--txt);letter-spacing:0;font-size:12px;color:var(--mute)}
+.sz[aria-pressed=true]{border-color:var(--gold);background:var(--gold);color:#1a1405;box-shadow:0 0 18px rgba(246,192,38,.35)}
+.sz[aria-pressed=true] small{color:#4a3a10}
+.how{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-family:var(--txt);letter-spacing:0;font-size:14.5px;line-height:1.4;color:#ddd5c3}
+.how b{color:var(--gold)}
+.prog{height:6px;border-radius:99px;background:#26231d;overflow:hidden;margin:10px 0 12px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),#fff1b8);transition:width .6s}
+.gh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}
+.gh h1{font-family:var(--disp);font-weight:800;font-size:clamp(22px,7vw,30px);margin:0;color:#fff;letter-spacing:-.01em}
+.gh .hint{margin:0;text-align:right}
+.picks{display:flex;flex-direction:column;gap:7px}
+.pk{display:grid;grid-template-columns:58px 1fr 40px;align-items:center;gap:12px;padding:7px 8px;border-radius:16px;background:rgba(255,255,255,.04);border:1.5px solid var(--line);text-align:left;width:100%;transition:border-color .2s,background .2s,transform .12s;animation:rin .35s both}
+.pk:active{transform:scale(.98)}
+.pk.playing{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent);box-shadow:0 0 22px color-mix(in srgb,var(--acc) 30%,transparent)}
+.pk.sel{border-color:#3ddc84;background:rgba(61,220,132,.12);box-shadow:0 0 20px rgba(61,220,132,.3)}
+.pk .st{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;font-size:20px;color:var(--mute)}
+.pk.sel .st{background:#3ddc84;color:#0b2a17;font-weight:800;animation:pop .35s}
+.pk.sel.dbl .st{background:var(--gold);color:#1a1405}
+.pk.heard:not(.sel):not(.playing) .st::after{content:"·";font-size:26px;color:#5b554a}
+.foot2{display:grid;grid-template-columns:auto 1fr;gap:10px}
+.foot2 .btn.ghost{min-height:64px;padding:8px 14px;font-size:19px}
+.duel{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.dc{position:relative;display:grid;grid-template-columns:min(36vw,150px) 1fr;gap:14px;align-items:center;padding:10px;border-radius:20px;border:2px solid var(--line);background:rgba(255,255,255,.04);text-align:left;width:100%;transition:border-color .25s,box-shadow .25s,transform .4s cubic-bezier(.2,1.4,.4,1),filter .4s,opacity .4s}
+.dc.playing{border-color:var(--acc);box-shadow:0 0 26px color-mix(in srgb,var(--acc) 40%,transparent)}
+.dc .meta .t{font-size:24px}
+.dc .meta .a{font-size:14px;white-space:normal}
+.dc .now{display:flex;align-items:center;gap:8px;min-height:22px;margin-top:6px;font-size:16px;color:var(--acc)}
+.dc.win{border-color:#3ddc84;box-shadow:0 0 34px rgba(61,220,132,.5);transform:scale(1.02)}
+.dc.lose{filter:grayscale(1) brightness(.45);transform:scale(.96)}
+.dvs{align-self:center;font-family:var(--disp);font-weight:800;font-size:28px;color:#fff;text-shadow:0 0 14px var(--red),0 0 34px var(--red);margin:-4px 0}
+.pick{margin-top:8px;width:100%;min-height:48px;border-radius:14px;border:2px solid var(--gold);background:rgba(246,192,38,.12);color:var(--gold);font-size:21px;letter-spacing:.08em}
+.pick:active{transform:scale(.96)}
+.gtag{display:inline-block;align-self:flex-start;border-radius:999px;padding:2px 9px 1px;font-size:13px;color:#111;background:var(--acc);margin-top:4px}
+.champ{position:relative;width:min(70vw,300px);margin:8px auto 0}
+.champ .cv{border-radius:18px;box-shadow:0 0 0 4px var(--gold),0 0 70px rgba(246,192,38,.55);animation:float 4s ease-in-out infinite}
+.champ .crown{position:absolute;top:-30px;left:50%;transform:translateX(-50%) rotate(-8deg);font-size:46px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6))}
+@keyframes float{50%{transform:translateY(-8px)}}
+.ct{font-size:clamp(30px,9vw,42px);color:var(--gold);line-height:1;text-align:center;margin:14px 0 2px}
+.ca{font-family:var(--txt);letter-spacing:0;font-size:16px;color:#ddd5c3;text-align:center}
+.rk{display:grid;grid-template-columns:34px 48px 1fr;gap:10px;align-items:center;padding:6px 8px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.rk .n{font-size:22px;color:var(--gold);text-align:center}
+.rk .meta .t{font-size:18px}
+.path{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-family:var(--txt);letter-spacing:0;font-size:14px;color:#ddd5c3}
+.path li{display:flex;gap:8px;align-items:baseline}
+.path li span{flex:none;font-family:var(--ui);letter-spacing:.06em;font-size:15px;color:var(--gold);min-width:96px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fact{border:1px solid var(--line);border-radius:14px;padding:10px;background:rgba(255,255,255,.04)}
+.fact small{display:block;font-family:var(--txt);letter-spacing:0;font-size:12px;color:var(--mute)}
+.fact b{display:block;font-weight:400;font-size:20px;color:var(--gold);line-height:1.05;margin-top:2px}
+.rowbtn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#toast{position:fixed;left:50%;bottom:calc(110px + var(--sab));transform:translateX(-50%);z-index:20;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:max-content;max-width:90vw}
+.toast{background:rgba(10,10,10,.92);border:1.5px solid var(--gold);border-radius:999px;padding:8px 16px 6px;font-size:19px;color:var(--ink);text-align:center;animation:rin .3s both}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:15;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){.champ .cv{animation:none}.confetti{display:none}}
+.cvb{display:block;padding:0;border:0;background:none;border-radius:12px;width:100%}
+.chip small{font-family:var(--txt);letter-spacing:0;font-size:11px;opacity:.75;margin-left:5px}
+.chip:not([aria-pressed=true]){opacity:.55}
+</style>
+</head>
+<body class="nopad">
+<div class="bgfx" aria-hidden="true"><div class="beam l"></div><div class="beam r"></div><div class="rec"></div></div>
+<header id="top">
+  <button class="back" id="tback" type="button" aria-label="Volver">‹</button>
+  <div class="room"><small>MODO</small><b>SOLO</b></div>
+  <div class="tstat" id="tstat"></div>
+  <button class="ub" id="tundo" type="button" disabled>↶ Deshacer</button>
+</header>
+<main id="stage" aria-live="polite"><section class="scr in"><div class="center"><p class="shimmer">Afinando los instrumentos…</p></div></section></main>
+<div id="toast" role="status" aria-live="assertive"></div>
+<noscript><p style="padding:20px;font-family:system-ui">Necesitás activar JavaScript para jugar.</p></noscript>
+<script type="module">
+import { $, $$, esc, norm, shuffle, store, GENRES, GENRE_COLOR, cover, preview, sfx, watchUpdates, keepAwake } from './shared.js?v=261209115154';
+const BUILD = '261209115154'; // set by the publish script, together with version.txt and the import above
+watchUpdates(BUILD);
+
+/* Solo mode: one person, one phone, no room. The whole game lives in this browser (localStorage 'lgcm-solo'),
+   so it can be closed and resumed. Same rules as the party game: groups of 8 by genre, 1 vote per group
+   (3 double votes to send 2 through), then a knockout deathmatch until one song is left. */
+const stage = $('#stage');
+const PREV = 10000;                       // auto-play length of each song, like the host's normal mode
+const EQ = '<i></i><i></i><i></i><i></i>';
+const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+const gcol = g => GENRE_COLOR[g] || '#f6c026';
+const plural = (n, a, b = a + 's') => n === 1 ? a : b;
+let CAT = [];
+let G = store.get('solo', null);
+if (G && !(G.pool && G.groups && G.picks)) G = null;
+let undoSnap = null;   // one step back: the game as it was before the last decision
+let onNow = null;      // current screen's hook for "this song is playing now"
+let inGame = false;
+const save = () => store.set('solo', G);
+const song = sid => (G && G.pool[sid]) || {};
+const coverImg = (s, size = 250) => { const u = s && cover(s.al, size); return `<span class="cv" style="--acc:${gcol(s && s.g)}">${u ? `<img src="${u}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}</span>`; };
+const meta = s => `<span class="meta"><b class="t">${esc(s.t)}</b><span class="a">${esc(s.a)}</span></span>`;
+function toast(t) { $('#toast').replaceChildren(); const e = document.createElement('div'); e.className = 'toast'; e.textContent = t; $('#toast').appendChild(e); setTimeout(() => e.remove(), 2600); }
+function buzz(p) { try { navigator.vibrate && navigator.vibrate(p); } catch {} }
+const setAcc = c => document.body.style.setProperty('--acc', c);
+function mount(html, cls = '') {
+  onNow = null; stopAudio();
+  const el = document.createElement('section'); el.className = 'scr in ' + cls; el.innerHTML = html;
+  stage.replaceChildren(el);
+  const h = el.querySelector('h1'); if (h) { h.tabIndex = -1; try { h.focus({ preventScroll: true }); } catch {} }
+  return el;
+}
+const live = el => el.isConnected;
+
+/* ---------- header ---------- */
+function top(game) {
+  inGame = game;
+  $('#tback').setAttribute('aria-label', game ? 'Menú' : 'Volver');
+  $('#tundo').hidden = !game; $('#tundo').disabled = !undoSnap;
+  $('#tstat').innerHTML = game && G && G.ph === 'groups' ? `<span class="badge ${G.dbl ? '' : 'zero'}" title="Votos dobles que te quedan">⚡×2 <b>${G.dbl}</b></span>` : '';
+}
+$('#tback').onclick = () => { if (inGame) scrSetup(); else location.href = './'; };
+$('#tundo').onclick = () => {
+  if (!undoSnap) return;
+  Object.assign(G, JSON.parse(undoSnap)); undoSnap = null; save(); buzz(10); toast('Volviste un paso atrás'); route();
+};
+const snap = () => { undoSnap = JSON.stringify({ ...G, pool: undefined }); };
+
+/* ---------- audio ---------- */
+const audio = new Audio(); audio.preload = 'auto';
+let tok = 0, seqT = 0, seq = null, unlocked = false;
+// phones only let a page play sound after a tap: every button calls this inside its tap
+function unlock() { if (unlocked) return; unlocked = true; try { audio.src = SILENT; audio.play().catch(() => {}); } catch {} }
+function markNow(sid) { $$('[data-sid]', stage).forEach(e => e.classList.toggle('playing', e.dataset.sid === sid)); onNow && onNow(sid); }
+function stopAudio() { tok++; seq = null; clearTimeout(seqT); audio.pause(); markNow(null); }
+// true = playing, false = no preview, 'blocked' = the browser refused, null = another song took over
+async function playSid(sid) {
+  const my = ++tok; clearTimeout(seqT); markNow(sid);
+  const u = await preview(song(sid).dz);
+  if (my !== tok) return null;
+  if (!u) { markNow(null); return false; }
+  audio.src = u; audio.dataset.sid = sid; audio.dataset.retried = '';
+  try { await audio.play(); return my === tok ? true : null; }
+  catch (e) { if (my !== tok) return null; markNow(null); return e && e.name === 'NotAllowedError' ? 'blocked' : false; }
+}
+audio.onended = () => { if (!seq) markNow(null); };
+audio.onerror = async () => {
+  // expired preview link: fetch a fresh one once
+  const sid = audio.dataset.sid; if (!sid || audio.src.startsWith('data:') || audio.dataset.retried === sid) return;
+  audio.dataset.retried = sid; const u = await preview(song(sid).dz, true);
+  if (u && audio.dataset.sid === sid) { audio.src = u; audio.play().catch(() => {}); }
+};
+// plays a list one after the other, PREV each; next() skips ahead
+function playSeq(list, done) {
+  const s = { list, i: 0, next };
+  seq = s; next(); return s;
+  function next() {
+    if (seq !== s) return; clearTimeout(seqT);
+    if (s.i >= list.length) { seq = null; audio.pause(); markNow(null); done && done(); return; }
+    const sid = list[s.i++];
+    playSid(sid).then(r => {
+      if (seq !== s || r === null) return;
+      if (r === 'blocked') { seq = null; toast('Tocá un tema para escucharlo 🔊'); done && done(); return; }
+      seqT = setTimeout(next, r ? PREV : 700);
+    });
+  }
+}
+keepAwake(() => inGame);
+
+/* ---------- building a game (same rules as the host: groups by genre, max 2 per artist per group) ---------- */
+function pickPool(list, size) {
+  if (!size || size >= list.length) return list;
+  const byG = {}; list.forEach(s => (byG[s.g] = byG[s.g] || []).push(s));
+  const gs = Object.keys(byG), floor = g => Math.min(4, byG[g].length);
+  const take = {}; gs.forEach(g => take[g] = Math.max(floor(g), Math.round(byG[g].length / list.length * size)));
+  let tot = gs.reduce((a, g) => a + take[g], 0);
+  for (let guard = 0; tot !== size && guard < 5000; guard++) {
+    const c = tot > size ? gs.filter(g => take[g] > floor(g)).sort((x, y) => take[y] - take[x])
+      : gs.filter(g => take[g] < byG[g].length).sort((x, y) => take[x] / byG[x].length - take[y] / byG[y].length);
+    if (!c.length) break; take[c[0]] += tot > size ? -1 : 1; tot += tot > size ? -1 : 1;
+  }
+  const out = [];
+  gs.forEach(g => {
+    // more popular songs (Deezer rank) are more likely, so every game is a bit different
+    const order = byG[g].map(s => ({ s, k: Math.random() ** (1 / Math.pow((s.r || 1e5) / 1e5, 2)) })).sort((a, b) => b.k - a.k).map(x => x.s);
+    const cap = 2 * Math.ceil(take[g] / 8), cnt = {}, picked = [], skipped = [];
+    for (const s of order) {
+      if (picked.length >= take[g]) break;
+      const a = norm(s.a); if ((cnt[a] || 0) >= cap) { skipped.push(s); continue; }
+      cnt[a] = (cnt[a] || 0) + 1; picked.push(s);
+    }
+    out.push(...picked, ...skipped.slice(0, take[g] - picked.length));
+  });
+  return out;
+}
+function buildGroups(pool) {
+  const byG = {};
+  Object.entries(pool).forEach(([sid, s]) => { (byG[s.g] = byG[s.g] || []).push(sid); });
+  const placed = [];
+  for (const [g, list] of Object.entries(byG)) {
+    const k = Math.ceil(list.length / 8), groups = Array.from({ length: k }, () => []);
+    const cap = Array.from({ length: k }, (_, i) => Math.floor(list.length / k) + (i < list.length % k ? 1 : 0));
+    const cnt = {}; list.forEach(s => { const a = norm(pool[s].a); cnt[a] = (cnt[a] || 0) + 1; });
+    const order = shuffle([...list]).sort((x, y) => cnt[norm(pool[y].a)] - cnt[norm(pool[x].a)]);
+    for (const sid of order) {
+      const a = norm(pool[sid].a);
+      const ok = groups.map((gr, i) => ({ i, n: gr.length, same: gr.filter(x => norm(pool[x].a) === a).length })).filter(o => o.n < cap[o.i]);
+      const best = shuffle(ok).sort((x, y) => (x.same >= 2) - (y.same >= 2) || x.same - y.same || x.n - y.n)[0];
+      groups[best.i].push(sid);
+    }
+    groups.forEach((gr, j) => placed.push({ s: shuffle(gr), pos: (j + .5) / k + Math.random() * .08 }));
+  }
+  return placed.sort((a, b) => a.pos - b.pos).map(x => x.s);
+}
+const roundName = (n, r) => n <= 2 ? 'Final' : n <= 4 ? 'Semifinal' : n <= 8 ? 'Cuartos de final' : n <= 16 ? 'Octavos de final' : n <= 32 ? 'Dieciseisavos' : `Ronda ${r}`;
+const alive = () => { const D = G.dm; return D ? D.cur.length - D.i + D.nxt.length : 0; };
+const entrants = () => G.groups.flatMap((_, gi) => G.picks[gi] || []);
+function estDur(n) {
+  const m = Math.round(n * 14 / 60);
+  if (m < 60) return `≈ ${Math.max(5, Math.round(m / 5) * 5)} min`;
+  let h = Math.floor(m / 60), r = Math.round(m % 60 / 15) * 15; if (r === 60) { h++; r = 0; }
+  return `≈ ${h} h${r ? ' ' + r : ''}`;
+}
+function where() {
+  if (G.ph === 'groups') return `grupo ${G.gi + 1} de ${G.groups.length}`;
+  if (G.ph === 'dmintro') return 'por arrancar el deathmatch';
+  return `deathmatch, ${(G.dm && G.dm.name || '').toLowerCase()}, quedan ${alive()} temas`;
+}
+
+function route() {
+  if (!G) return scrSetup();
+  if (G.ph === 'groups') return scrGroup(G.gi);
+  if (G.ph === 'dmintro') return scrDmIntro();
+  if (G.ph === 'round') return scrRound();
+  if (G.ph === 'duel') return scrDuel();
+  return scrEnd();
+}
+
+/* ---------- setup ---------- */
+const SIZES = [40, 60, 100, 150, 250, 0];
+let opt = store.get('solo-opt', { size: 100, off: [] });
+function scrSetup() {
+  setAcc('#f6c026'); top(false);
+  const going = G && G.ph !== 'end', done = G && G.ph === 'end';
+  const el = mount(`<div class="body">
+    <div class="logo" style="margin-top:6px"><h1 class="brand" aria-label="Temazo de todos los tiempos"><span class="bz">TEMAZO</span><span class="bt">DE TODOS LOS TIEMPOS</span></h1></div>
+    <p class="kick" style="text-align:center;margin-top:16px">MODO SOLITARIO</p>
+    <p class="lead">Escuchás, elegís y al final sale <b>tu</b> temazo de todos los tiempos. Sin compu ni sala: todo en este celu.</p>
+    ${going ? `<div class="resume"><p>Tenés una partida a medias: <b>${esc(where())}</b>.</p><button class="btn pri" data-cont type="button">Seguir partida</button></div>` : ''}
+    ${done ? `<div class="resume"><p>Tu último temazo: <b>${esc(song(G.champ).t)}</b> de ${esc(song(G.champ).a)}.</p><button class="btn ghost" data-cont type="button">Ver resultado</button></div>` : ''}
+    <h2 class="lbl">¿Cuántas canciones?</h2><div class="szs" data-sz></div>
+    <h2 class="lbl">Géneros <small data-gn></small></h2><div class="chips" data-gs style="padding:0"></div>
+    <h2 class="lbl">Cómo se juega</h2>
+    <ol class="how">
+      <li>Grupos de hasta 8 temas del mismo género. Suenan uno por uno y elegís <b>1</b> que pasa. Tenés <b>3 votos dobles ⚡</b> para hacer pasar 2.</li>
+      <li><b>Deathmatch</b>: los elegidos se enfrentan mano a mano. Vos decidís quién sigue hasta que quede uno solo.</li>
+      <li>Si te equivocás, <b>↶ Deshacer</b> vuelve un paso atrás. La partida se guarda sola: podés cerrar y seguir otro día.</li>
+    </ol>
+    <p class="fine" style="margin-top:18px">¿Son varios? <a href="./" style="color:var(--gold)">Jueguen en grupo con la pantalla grande</a></p>
+  </div>
+  <div class="sticky"><div class="in"><button class="btn ${going ? 'ghost' : 'pri'} big" data-go type="button">${going ? 'Nueva partida' : 'Arrancar'}</button></div></div>`, 'hasfoot');
+  const $sz = el.querySelector('[data-sz]'), $gs = el.querySelector('[data-gs]'), $go = el.querySelector('[data-go]');
+  const counts = {}; CAT.forEach(s => counts[s.g] = (counts[s.g] || 0) + 1);
+  let armed = false;
+  function upd() {
+    const avail = CAT.filter(s => !opt.off.includes(s.g)).length;
+    const sizes = SIZES.filter(v => !v || v < avail);
+    if (opt.size && opt.size >= avail) opt.size = 0;
+    $sz.innerHTML = sizes.map(v => `<button type="button" class="sz" data-v="${v}" aria-pressed="${v === opt.size}">${v || 'Todas'}<small>${v ? '' : avail + ' · '}${estDur(v || avail)}</small></button>`).join('');
+    $gs.innerHTML = Object.keys(GENRES).filter(g => counts[g]).map(g => `<button type="button" class="chip" data-g="${g}" style="--acc:${gcol(g)}" aria-pressed="${!opt.off.includes(g)}">${esc(GENRES[g])}<small>${counts[g]}</small></button>`).join('');
+    const on = Object.keys(counts).filter(g => !opt.off.includes(g)).length;
+    el.querySelector('[data-gn]').textContent = on === Object.keys(counts).length ? 'todos' : `${on} de ${Object.keys(counts).length}`;
+    store.set('solo-opt', opt);
+  }
+  $sz.addEventListener('click', e => { const b = e.target.closest('.sz'); if (!b) return; opt.size = +b.dataset.v; buzz(8); sfx('tick'); upd(); });
+  $gs.addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return; const g = b.dataset.g;
+    if (opt.off.includes(g)) opt.off = opt.off.filter(x => x !== g);
+    else if (Object.keys(counts).length - opt.off.length > 1) opt.off = [...opt.off, g];
+    else return toast('Dejá al menos un género');
+    buzz(8); upd();
+  });
+  const cont = el.querySelector('[data-cont]'); if (cont) cont.onclick = () => { unlock(); route(); };
+  $go.onclick = () => {
+    unlock();
+    if (going && !armed) { armed = true; $go.textContent = '¿Seguro? Se borra la partida guardada'; buzz(40); setTimeout(() => { if (live(el)) { armed = false; $go.textContent = 'Nueva partida'; } }, 3500); return; }
+    newGame();
+  };
+  if (!CAT.length) $sz.innerHTML = '<p class="hint">No pude cargar las canciones. Revisá la conexión y recargá.</p>';
+  else upd();
+}
+function newGame() {
+  const picked = pickPool(CAT.filter(s => !opt.off.includes(s.g)), opt.size);
+  const pool = {}; picked.forEach(s => pool['d' + s.dz] = { dz: s.dz, t: s.t, a: s.a, al: s.al || '', g: s.g });
+  G = { v: 1, at: Date.now(), pool, groups: buildGroups(pool), gi: 0, picks: {}, dbl: 3, ph: 'groups', dm: null, champ: null };
+  undoSnap = null; save(); sfx('reveal'); buzz([20, 40, 80]); route();
+}
+
+/* ---------- groups ---------- */
+function scrGroup(gi) {
+  const sids = G.groups[gi]; if (!sids) { G.ph = 'dmintro'; save(); return route(); }
+  const g = song(sids[0]).g; setAcc(gcol(g)); top(true);
+  let sel = [];
+  const heard = new Set();
+  const el = mount(`<div class="body">
+    <div class="gh"><h1>Grupo ${gi + 1} <small style="font-family:var(--ui);font-weight:400;font-size:.62em;color:var(--mute);letter-spacing:.06em">de ${G.groups.length}</small></h1><span class="gpill solid">${esc(GENRES[g] || g)}</span></div>
+    <div class="prog" aria-hidden="true"><i style="width:${gi / G.groups.length * 100}%"></i></div>
+    <p class="hint" data-h style="text-align:left;margin:0 2px 10px"></p>
+    <div class="picks">${sids.map((sid, k) => { const s = song(sid); return `<button type="button" class="pk" data-sid="${sid}" style="--acc:${gcol(s.g)};animation-delay:${k * .04}s" aria-pressed="false">${coverImg(s, 120)}${meta(s)}<span class="st" aria-hidden="true"></span></button>`; }).join('')}</div>
+  </div>
+  <div class="sticky"><div class="in foot2"><button class="btn ghost" data-skip type="button"></button><button class="btn pri big" data-ok type="button" disabled></button></div></div>`, 'hasfoot');
+  const $ok = el.querySelector('[data-ok]'), $skip = el.querySelector('[data-skip]'), $h = el.querySelector('[data-h]');
+  function upd() {
+    $$('.pk', el).forEach(b => {
+      const sid = b.dataset.sid, i = sel.indexOf(sid), playing = b.classList.contains('playing');
+      b.classList.toggle('sel', i >= 0); b.classList.toggle('dbl', i === 1); b.classList.toggle('heard', heard.has(sid));
+      b.querySelector('.st').innerHTML = playing ? `<span class="eq">${EQ}</span>` : i === 0 ? '✓' : i === 1 ? '⚡' : '';
+      b.setAttribute('aria-pressed', String(i >= 0));
+    });
+    $ok.disabled = !sel.length;
+    $ok.textContent = !sel.length ? 'Elegí uno' : sel.length === 2 ? 'Pasan 2 ⚡' : 'Pasa este';
+    $skip.textContent = seq ? '⏭ Saltar' : '▶ Escuchar';
+    $skip.setAttribute('aria-label', seq ? 'Pasar al siguiente tema' : 'Escuchar los temas de nuevo');
+    $h.textContent = seq ? `Escuchando ${seq.i}/${sids.length} · tocá un tema para elegirlo`
+      : sel.length ? (sel.length === 1 && G.dbl ? `Si tocás otro más usás un voto doble ⚡ (te quedan ${G.dbl})` : 'Tocá de nuevo para sacarlo')
+      : 'Tocá un tema para elegirlo (y volver a escucharlo)';
+  }
+  onNow = sid => { if (sid) heard.add(sid); if (live(el)) upd(); };
+  el.querySelector('.picks').addEventListener('click', e => {
+    const b = e.target.closest('.pk'); if (!b) return; unlock();
+    const sid = b.dataset.sid, i = sel.indexOf(sid);
+    if (i >= 0) { sel.splice(i, 1); buzz(8); return upd(); }
+    if (!sel.length) sel = [sid];
+    else if (sel.length === 1 && G.dbl > 0) { sel.push(sid); toast('Voto doble ⚡: pasan los dos'); }
+    else if (sel.length === 1) sel = [sid];
+    else sel = [sel[0], sid];
+    sfx('vote'); buzz(12);
+    seq = null; clearTimeout(seqT);
+    if (!(audio.dataset.sid === sid && !audio.paused)) playSid(sid); else upd();
+    upd();
+  });
+  $skip.onclick = () => {
+    unlock();
+    if (seq) return seq.next();
+    const rest = sids.filter(s => !heard.has(s));
+    playSeq(rest.length ? rest : sids, () => live(el) && upd()); upd();
+  };
+  $ok.onclick = () => {
+    if (!sel.length) return; unlock(); snap();
+    G.picks[gi] = [...sel]; if (sel.length === 2) G.dbl--;
+    G.gi = gi + 1; if (G.gi >= G.groups.length) G.ph = 'dmintro';
+    save(); sfx('win'); buzz([20, 40, 60]);
+    toast(sel.length === 2 ? `Pasan «${song(sel[0]).t}» y «${song(sel[1]).t}»` : `Pasa «${song(sel[0]).t}»`);
+    route();
+  };
+  // warm up the next group's previews, then play this one
+  (G.groups[gi + 1] || []).forEach(s => preview(song(s).dz));
+  playSeq(sids, () => live(el) && upd());
+  upd();
+}
+
+/* ---------- deathmatch ---------- */
+function scrDmIntro() {
+  setAcc('#ff3b3b'); top(true);
+  const q = entrants();
+  const el = mount(`<div class="center">
+    <p class="kick">LLEGÓ LA HORA DEL</p><h1 class="title huge blood">Death<br>match</h1>
+    <p class="lead" style="font-size:18px"><b>${q.length}</b> ${plural(q.length, 'tema pasó', 'temas pasaron')} la fase de grupos.<br>Mano a mano hasta que quede uno solo.</p>
+    <p class="lead">En cada duelo suenan los dos y elegís cuál sigue. El otro queda afuera.</p>
+    <button class="btn pri big" data-go type="button" style="margin-top:14px">Que empiece</button></div>`);
+  el.querySelector('[data-go]').onclick = () => { unlock(); snap(); G.dm = { round: 1, cur: shuffle([...q]), nxt: [], i: 0, hadBye: [], log: [] }; newRound(); };
+  sfx('reveal'); buzz([60, 60, 60, 60, 160]);
+}
+function newRound() {
+  const D = G.dm;
+  if (D.cur.length <= 1) { G.champ = D.cur[0] || D.nxt[0]; G.ph = 'end'; save(); return route(); }
+  const n = D.cur.length; D.nxt = []; D.i = 0; D.bye = null;
+  if (n % 2) {
+    // odd count: one song skips the round, never the same one twice if it can be helped
+    const c = shuffle(D.cur.filter(s => !D.hadBye.includes(s))), bye = c[0] || D.cur[0];
+    D.cur.splice(D.cur.indexOf(bye), 1); D.bye = bye; D.hadBye.push(bye); D.nxt.push(bye);
+  }
+  D.cur = shuffle(D.cur); D.name = roundName(n, D.round); D.n0 = n;
+  G.ph = 'round'; save(); route();
+}
+function scrRound() {
+  const D = G.dm, b = D.bye && song(D.bye), nd = D.cur.length / 2;
+  setAcc('#ff3b3b'); top(true);
+  const el = mount(`<div class="center">
+    <p class="kick">ARRANCA</p><h1 class="title blood" style="font-size:clamp(32px,10.5vw,54px)">${esc(D.name)}</h1>
+    <p class="lead" style="font-size:18px"><b>${D.n0}</b> temas · ${nd} ${plural(nd, 'duelo')}</p>
+    ${b ? `<p class="lead">«${esc(b.t)}» de ${esc(b.a)} pasa directo a la próxima ronda (le tocó por sorteo).</p>` : ''}
+    <button class="btn pri big" data-go type="button" style="margin-top:14px">Vamos</button></div>`);
+  el.querySelector('[data-go]').onclick = () => { unlock(); G.ph = 'duel'; save(); route(); };
+  sfx('reveal');
+}
+function scrDuel() {
+  const D = G.dm;
+  if (D.i >= D.cur.length) { D.cur = [...D.nxt]; D.round++; return newRound(); }
+  const a = D.cur[D.i], b = D.cur[D.i + 1];
+  setAcc('#f6c026'); top(true);
+  const card = sid => { const s = song(sid); return `<div class="dc" data-sid="${sid}" style="--acc:${gcol(s.g)}">
+      <button type="button" class="cvb" data-play="${sid}" aria-label="Escuchar ${esc(s.t)}">${coverImg(s, 250)}</button>
+      <div style="display:flex;flex-direction:column">${meta(s)}<span class="gtag">${esc(GENRES[s.g] || '')}</span><div class="now"></div>
+      <button type="button" class="pick" data-pick="${sid}">👑 Elijo este</button></div></div>`; };
+  const el = mount(`<div class="body">
+    <div class="ghead"><span class="gpill gold">${esc(D.name)}</span><span class="gpill" style="--acc:#e9e2cf">Duelo ${D.i / 2 + 1}/${D.cur.length / 2}</span><span class="gpill" style="--acc:#e9e2cf">Quedan ${alive()}</span></div>
+    <div class="duel">${card(a)}<div class="dvs" aria-hidden="true">VS</div>${card(b)}</div>
+    <p class="hint" data-h></p>
+  </div>`);
+  const $h = el.querySelector('[data-h]');
+  const upd = () => {
+    $$('.dc', el).forEach(c => { const n = c.querySelector('.now'), p = c.classList.contains('playing'); n.innerHTML = p ? `<span class="eq">${EQ}</span>SONANDO` : ''; });
+    $h.textContent = seq ? 'Escuchá los dos… o elegí ya' : 'Tocá una tapa para volver a escucharla';
+  };
+  onNow = () => live(el) && upd();
+  let done = false;
+  el.addEventListener('click', e => {
+    const p = e.target.closest('[data-play]');
+    if (p) { unlock(); const sid = p.dataset.play; if (audio.dataset.sid === sid && !audio.paused) stopAudio(); else { seq = null; playSid(sid); } return upd(); }
+    const k = e.target.closest('[data-pick]'); if (!k || done) return;
+    unlock(); done = true;
+    const w = k.dataset.pick, l = w === a ? b : a;
+    snap(); D.log.push({ a, b, w, r: D.name }); D.nxt.push(w); D.i += 2; save();
+    stopAudio();
+    el.querySelector(`.dc[data-sid="${w}"]`).classList.add('win'); el.querySelector(`.dc[data-sid="${l}"]`).classList.add('lose');
+    el.querySelector(`.dc[data-sid="${l}"] .pick`).textContent = 'Afuera'; el.querySelector(`.dc[data-sid="${w}"] .pick`).textContent = '👑 Sigue';
+    sfx('win'); buzz([30, 40, 90]); $('#tundo').disabled = false;
+    setTimeout(() => { if (live(el)) route(); }, 900);
+  });
+  [D.cur[D.i + 2], D.cur[D.i + 3]].filter(Boolean).forEach(s => preview(song(s).dz));
+  playSeq([a, b], () => live(el) && upd());
+  upd();
+}
+
+/* ---------- end ---------- */
+function confetti() {
+  const box = document.createElement('div'); box.className = 'confetti';
+  const C = ['#f6c026', '#ff5fb3', '#4fe08a', '#3fa2ff', '#ffffff', '#ff3b3b'];
+  box.innerHTML = Array.from({ length: 80 }, () => `<i style="left:${Math.random() * 100}%;background:${C[Math.random() * C.length | 0]};animation-duration:${2 + Math.random() * 2.5}s;animation-delay:${Math.random() * .8}s"></i>`).join('');
+  document.body.appendChild(box); setTimeout(() => box.remove(), 5500);
+}
+function scrEnd() {
+  setAcc('#f6c026'); top(true);
+  const champ = G.champ, s = song(champ), D = G.dm || { log: [] }, log = D.log || [];
+  const fin = log[log.length - 1], runner = fin ? (fin.w === fin.a ? fin.b : fin.a) : null;
+  const semis = log.filter(l => l.r === 'Semifinal').map(l => l.w === l.a ? l.b : l.a);
+  const path = log.filter(l => l.w === champ);
+  const wins = {}; log.forEach(l => { const a = song(l.w).a; wins[a] = (wins[a] || 0) + 1; });
+  const topArt = Object.entries(wins).sort((x, y) => y[1] - x[1])[0];
+  const gcount = {}; entrants().forEach(x => { const g = song(x).g; gcount[g] = (gcount[g] || 0) + 1; });
+  const topG = Object.entries(gcount).sort((x, y) => y[1] - x[1])[0];
+  const row = (n, sid) => { const x = song(sid); return `<div class="rk"><span class="n">${n}</span>${coverImg(x, 120)}${meta(x)}</div>`; };
+  const el = mount(`<div class="body">
+    <p class="kick" style="text-align:center;margin-top:34px">TU TEMAZO DE TODOS LOS TIEMPOS</p>
+    <div class="champ"><span class="crown" aria-hidden="true">👑</span>${coverImg(s, 500)}</div>
+    <h1 class="ct">${esc(s.t)}</h1><div class="ca">${esc(s.a)}</div>
+    <div class="rowbtn" style="margin-top:16px"><button class="btn ghost" data-play type="button">▶ Escuchar</button><button class="btn ghost" data-share type="button">Compartir</button></div>
+    ${runner ? `<h2 class="lbl">Tu podio</h2><div class="list">${row('1', champ)}${row('2', runner)}${semis.map(x => row('3', x)).join('')}</div>` : ''}
+    ${path.length ? `<h2 class="lbl">El camino del campeón</h2><ul class="path">${path.map(l => { const o = song(l.w === l.a ? l.b : l.a); return `<li><span>${esc(l.r)}</span>le ganó a «${esc(o.t)}» de ${esc(o.a)}</li>`; }).join('')}</ul>` : ''}
+    <h2 class="lbl">Tu partida</h2>
+    <div class="facts">
+      <div class="fact"><small>Temas en juego</small><b>${Object.keys(G.pool).length}</b></div>
+      <div class="fact"><small>Duelos</small><b>${log.length}</b></div>
+      ${topArt ? `<div class="fact"><small>Artista con más duelos ganados</small><b>${esc(topArt[0])} (${topArt[1]})</b></div>` : ''}
+      ${topG ? `<div class="fact"><small>El género que más elegiste</small><b>${esc(GENRES[topG[0]] || topG[0])} (${topG[1]})</b></div>` : ''}
+    </div>
+  </div>
+  <div class="sticky"><div class="in"><button class="btn pri big" data-new type="button">Nueva partida</button></div></div>`, 'hasfoot');
+  el.querySelector('[data-play]').onclick = () => { unlock(); if (audio.dataset.sid === champ && !audio.paused) stopAudio(); else playSid(champ); };
+  el.querySelector('[data-share]').onclick = () => {
+    const r = runner && song(runner);
+    const txt = `Mi temazo de todos los tiempos: «${s.t}» de ${s.a} 🏆${r ? `\nSubcampeón: «${r.t}» de ${r.a}` : ''}\n¿Cuál es el tuyo? ${new URL('./solo.html', location.href).href}`;
+    if (navigator.share) navigator.share({ text: txt }).catch(() => {});
+    else navigator.clipboard.writeText(txt).then(() => toast('Copiado: pegalo donde quieras'), () => toast('No pude copiar'));
+  };
+  el.querySelector('[data-new]').onclick = () => { unlock(); undoSnap = null; scrSetup(); };
+  sfx('win'); confetti(); buzz([40, 60, 40, 60, 200]);
+  playSid(champ);
+}
+
+/* ---------- boot ---------- */
+CAT = await fetch('catalog.json').then(r => r.json()).catch(() => []);
+scrSetup();
+</script>
+</body>
+</html>
