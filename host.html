@@ -313,8 +313,11 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:45}
 import {
   R, set, get, update, remove, onValue, onChildAdded, serverTimestamp,
   $, $$, esc, norm, sleep, shuffle, store, newCode, CODE_RX,
-  GENRES, GENRE_COLOR, cover, preview, avatarSVG, AVATARS, sfx
-} from './shared.js';
+  GENRES, GENRE_COLOR, cover, preview, avatarSVG, AVATARS, sfx, watchUpdates, keepAwake
+} from './shared.js?v=261208235357';
+const BUILD = '261208235357'; // set by the publish script, together with version.txt and the import above
+watchUpdates(BUILD);
+keepAwake();
 
 /* ================= state ================= */
 let code = null, ST = {}, P = {}, SUBS = {}, POOL = {}, BY = {}, GROUPS = [], RES = {}, DM = null, RXC = {}, RXP = {}, CAT = [];
@@ -677,6 +680,23 @@ document.addEventListener('keydown', e => {
 const roundName = (n, r) => n <= 2 ? 'Final' : n <= 4 ? 'Semifinal' : n <= 8 ? 'Cuartos de final' : n <= 16 ? 'Octavos de final' : n <= 32 ? 'Dieciseisavos' : `Ronda ${r}`;
 const saveDM = () => set(R(code, 'dm'), DM);
 const alive = () => DM ? DM.cur.length - DM.i + DM.nxt.length : 0;
+// Group-stage strength of a song: its share of the votes cast in its group (0..1).
+// Seeds the deathmatch (strong songs meet weak ones) and breaks tied duels.
+function gScore(sid) {
+  for (let gi = 0; gi < GROUPS.length; gi++) {
+    const gr = GROUPS[gi]; if (!gr || !gr.includes(sid)) continue;
+    const r = RES[gi] || {}, tot = Object.values(r).reduce((x, y) => x + (+y || 0), 0);
+    return tot ? (+r[sid] || 0) / tot : 0;
+  }
+  return 0;
+}
+const byScore = list => { const sc = new Map(list.map(s => [s, gScore(s)])); return shuffle([...list]).sort((x, y) => sc.get(y) - sc.get(x)); };
+// 1st vs last, 2nd vs second-to-last…, duels played in random order.
+function seedPairs(list) {
+  const s = byScore(list), pairs = [];
+  for (let i = 0, j = s.length - 1; i < j; i++, j--) pairs.push([s[i], s[j]]);
+  return shuffle(pairs).flat();
+}
 function qualifiers() {
   const q = [];
   GROUPS.forEach((gr, gi) => gr.forEach(s => { if (RES[gi] && RES[gi][s] > 0) q.push(s); }));
@@ -688,9 +708,9 @@ async function showDmIntro() {
   const q = qualifiers();
   await writeSt({ ph: 'dmintro', now: null, left: q.length });
   show('dmintro');
-  $('#dmSub').innerHTML = `<b>${q.length}</b> temas sobrevivieron a la fase de grupos.<br>Duelos uno contra uno hasta que quede uno solo.`;
+  $('#dmSub').innerHTML = `<b>${q.length}</b> temas sobrevivieron a la fase de grupos.<br>Duelos uno contra uno hasta que quede uno solo: los más votados de su grupo arrancan contra los menos votados.`;
   $('#bDm').onclick = () => {
-    DM = { round: 1, cur: shuffle([...q]), nxt: [], i: 0, hadBye: [], log: [] };
+    DM = { round: 1, cur: [...q], nxt: [], i: 0, hadBye: [], log: [] };
     newRound();
   };
 }
@@ -698,9 +718,12 @@ function newRound() {
   if (DM.cur.length <= 1) return champion(DM.cur[0] || DM.nxt[0]);
   const n = DM.cur.length; DM.nxt = []; DM.i = 0; DM.bye = null; DM.started = false;
   if (n % 2) {
-    let bi = DM.cur.findIndex(s => !DM.hadBye.includes(s)); if (bi < 0) bi = n - 1;
-    DM.bye = DM.cur.splice(bi, 1)[0]; DM.hadBye.push(DM.bye); DM.nxt.push(DM.bye);
+    // the bye goes to the strongest song that has not had one yet
+    const ranked = byScore(DM.cur), bye = ranked.find(s => !DM.hadBye.includes(s)) || ranked[0];
+    DM.cur.splice(DM.cur.indexOf(bye), 1);
+    DM.bye = bye; DM.hadBye.push(bye); DM.nxt.push(bye);
   }
+  DM.cur = seedPairs(DM.cur);
   DM.name = roundName(n, DM.round); DM.vetoable = n > 8;
   saveDM(); showRound();
 }
@@ -710,7 +733,7 @@ async function showRound() {
   $('#rWord').textContent = DM.name.toUpperCase();
   $('#rSub').innerHTML = `<b>${alive()}</b> temas · ${DM.cur.length / 2} duelo${DM.cur.length / 2 === 1 ? '' : 's'}${DM.vetoable ? ' · <b>se puede salvar</b>' : ''}`;
   const b = DM.bye && song(DM.bye);
-  $('#rBye').textContent = b ? `${b.t} (${b.a}) pasa directo por sorteo.` : '';
+  $('#rBye').textContent = b ? `${b.t} (${b.a}) pasa directo a la próxima ronda por su fase de grupos.` : '';
   sfx('reveal');
   $('#bRound').onclick = () => { DM.started = true; saveDM(); startDuel(); };
 }
@@ -724,7 +747,7 @@ function fighterHTML(sid) {
 async function startDuel() {
   stopAudio(); const my = run;
   [duelUnsub, vetoUnsub].forEach(u => u && u()); duelUnsub = vetoUnsub = null; clearInterval(vetoTimer);
-  if (DM.i >= DM.cur.length) { DM.cur = shuffle(DM.nxt); DM.round++; return newRound(); }
+  if (DM.i >= DM.cur.length) { DM.cur = [...DM.nxt]; DM.round++; return newRound(); }
   const a = DM.cur[DM.i], b = DM.cur[DM.i + 1], k = `r${DM.round}d${DM.i / 2 + 1}`;
   dWin = null; dVetoBy = null; dVotes = {};
   show('duel');
@@ -789,11 +812,17 @@ async function duelResult() {
     el.querySelector('.pct').textContent = tot ? `${Math.round(n / tot * 100)}% · ${n} voto${n === 1 ? '' : 's'}` : '0 votos';
     el.querySelector('.dvts').innerHTML = Object.entries(v).filter(([, x]) => x === side).map(([pid], i) => `<span style="animation-delay:${i * .1}s">${pAv(pid, 34)}</span>`).join('');
   });
-  let tie = false;
-  if (va === vb) { tie = true; dWin = Math.random() < .5 ? a : b; } else dWin = va > vb ? a : b;
+  // tie: better group stage (share of its group's votes) wins; still even, a coin decides
+  let tie = '', sa = 0, sb = 0;
+  if (va === vb) {
+    sa = gScore(a); sb = gScore(b);
+    if (sa !== sb) { tie = 'grupo'; dWin = sa > sb ? a : b; } else { tie = 'moneda'; dWin = Math.random() < .5 ? a : b; }
+  } else dWin = va > vb ? a : b;
   await sleep(1100); if (my !== run) return;
   setWinner(dWin);
-  $('#dBanner').innerHTML = tie ? `¡Empate! La moneda eligió a <b>${esc(song(dWin).t)}</b>` : `Gana <b>${esc(song(dWin).t)}</b>`;
+  const wt = `<b>${esc(song(dWin).t)}</b>`, pc = x => Math.round(x * 100) + '%';
+  $('#dBanner').innerHTML = tie === 'grupo' ? `¡Empate! Pasa ${wt} por mejor fase de grupos (${pc(Math.max(sa, sb))} vs ${pc(Math.min(sa, sb))})`
+    : tie === 'moneda' ? `¡Empate total! La moneda eligió a ${wt}` : `Gana ${wt}`;
   sfx('win'); burst(40);
   ST.duel.va = va; ST.duel.vb = vb;
   audio.dataset.sid = dWin; playSid(dWin, dWin === a ? $('#fA') : $('#fB'));

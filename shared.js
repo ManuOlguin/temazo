@@ -269,3 +269,47 @@ export function sfx(kind) {
     if (kind === 'tick') tone(1500, .03, 'square', .05);
   } catch {}
 }
+
+/* ================= new version warning ================= */
+// version.txt holds the build id of the published site; each page knows its own build.
+// If they differ, show a bar that reloads into the new version (new URL, so no stale cache).
+export function watchUpdates(build, getCode = () => null) {
+  let shown = false;
+  async function check() {
+    if (shown) return;
+    try {
+      const r = await fetch(`./version.txt?nc=${Date.now()}`, { cache: 'no-store' });
+      if (!r.ok) return;
+      const v = (await r.text()).trim();
+      if (!v || !/^[\w.-]{1,40}$/.test(v) || v === build) return;
+      shown = true;
+      const st = document.createElement('style');
+      st.textContent = '#upd{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:99;max-width:calc(100vw - 24px);border:0;border-radius:999px;padding:11px 18px 10px;background:#f6c026;color:#1a1200;font:700 15px/1.2 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.55),0 0 0 3px rgba(246,192,38,.35);animation:updin .5s cubic-bezier(.2,1.4,.4,1)}@keyframes updin{from{opacity:0;transform:translate(-50%,-30px)}}';
+      document.head.appendChild(st);
+      const b = document.createElement('button');
+      b.id = 'upd'; b.type = 'button'; b.textContent = '🔄 Versión nueva · tocá para actualizar';
+      b.onclick = () => { const u = new URL(location.href), c = getCode(); if (c) u.searchParams.set('c', c); u.searchParams.set('v', v); location.replace(u.href); };
+      document.body.appendChild(b);
+    } catch {}
+  }
+  setInterval(check, 60e3);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+  setTimeout(check, 4000);
+}
+
+/* ================= keep the screen on ================= */
+// Screen Wake Lock: phones don't dim or lock while the game page is open (needs HTTPS; re-taken when the page comes back).
+export function keepAwake(active = () => true) {
+  if (!('wakeLock' in navigator)) return;
+  let lock = null, asking = false;
+  async function take() {
+    if (lock || asking || document.visibilityState !== 'visible' || !active()) return;
+    asking = true;
+    try { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); } catch {}
+    asking = false;
+  }
+  document.addEventListener('visibilitychange', take);
+  document.addEventListener('pointerdown', take, { passive: true }); // some browsers only grant it after a tap
+  setInterval(take, 15e3);
+  take();
+}
