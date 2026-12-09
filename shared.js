@@ -62,11 +62,18 @@ export async function searchSongs(q) {
   return (r.data || []).filter(x => x.preview).map(fromDz);
 }
 // Preview links expire after ~15 minutes, so they are fetched right before playing.
+// Songs whose 30 s Deezer clip starts too early: second of the clip to start at (Deezer id -> seconds).
+const CLIP_START = {
+  3246908721: 15, // Serú Girán - Viernes, 3AM
+};
 const prevCache = {};
 export function preview(dz, force) {
   const c = prevCache[dz];
   if (c && !force && Date.now() - c.t < 8 * 60e3) return c.p;
-  const p = getJSON(`${DZ}track/${dz}`).then(r => (r && r.preview) || '').catch(() => '');
+  const p = getJSON(`${DZ}track/${dz}`).then(r => {
+    const u = (r && r.preview) || '', s = CLIP_START[dz];
+    return u && s ? `${u}#t=${s}` : u; // media fragment: the browser starts playing at that second
+  }).catch(() => '');
   prevCache[dz] = { t: Date.now(), p };
   return p;
 }
