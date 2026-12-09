@@ -58,7 +58,9 @@ button{font:inherit;letter-spacing:inherit;cursor:pointer;color:inherit}
 .resume input:focus{outline:0;border-color:var(--gold)}
 
 /* ---------- lobby ---------- */
-#lobby{flex-direction:row;gap:4vw;align-items:stretch;padding:4vh 4vw}
+#lobby,#pause{flex-direction:row;gap:4vw;align-items:stretch;padding:4vh 4vw}
+.where{font-size:clamp(24px,2.4vw,34px);color:var(--gold);margin:-2px 0 4px}
+#bGo{font-size:26px;padding:10px 28px}
 .joinbox{flex:0 0 auto;width:min(420px,36vw);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
 .joinbox .k{font-size:28px;color:var(--line)}
 .code{font-family:var(--disp);font-size:clamp(70px,9vw,150px);letter-spacing:.08em;color:var(--gold);text-shadow:0 0 40px rgba(246,192,38,.5);line-height:1}
@@ -139,41 +141,47 @@ button{font:inherit;letter-spacing:inherit;cursor:pointer;color:inherit}
 
 /* ---------- deathmatch ---------- */
 #dmintro,#round{justify-content:center;text-align:center}
-.dmword{font-family:var(--disp);font-size:clamp(56px,10vw,170px);line-height:.9;color:#fff;text-shadow:0 0 30px var(--red),0 0 80px var(--red);animation:flick 2.4s infinite}
+.dmword{font-family:var(--disp);font-size:clamp(52px,9vw,160px);line-height:.95;color:#fff;text-shadow:0 0 30px var(--red),0 0 80px var(--red);animation:flick 2.4s infinite;max-width:100%;text-wrap:balance}
+#rWord{font-size:clamp(46px,7.2vw,140px)}
 @keyframes flick{0%,100%{opacity:1}45%{opacity:1}47%{opacity:.4}49%{opacity:1}75%{opacity:.85}}
-.dmsub{font-size:34px;color:var(--line);margin:18px 0 30px}
+.dmsub{font-size:clamp(24px,2.5vw,34px);line-height:1.2;color:var(--line);margin:18px auto 30px;max-width:min(1000px,90vw);text-wrap:balance}
 .dmsub b{color:var(--gold);font-weight:400}
-.rname{font-family:var(--disp);font-size:clamp(34px,4vw,60px);color:var(--gold);text-shadow:0 0 24px rgba(246,192,38,.4);line-height:1}
-.dsub{font-size:22px;color:var(--line);margin:4px 0 8px}
-.arena{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:3vw;width:min(1200px,100%);flex:1;max-height:calc(100vh - 210px)}
-.fighter{display:flex;flex-direction:column;align-items:center;gap:10px;transition:transform .6s cubic-bezier(.2,1.4,.4,1),filter .6s,opacity .6s}
-.fighter .cover{width:min(36vw,calc(100vh - 380px));border-width:5px}
+.rname{font-family:var(--disp);font-size:clamp(30px,3.6vw,56px);color:var(--gold);text-shadow:0 0 24px rgba(246,192,38,.4);line-height:1}
+.dsub{font-size:22px;color:var(--line);margin:4px 0 6px}
+/* the arena takes whatever height is left; covers size to it, so nothing spills onto the banner or the buttons */
+#duel{padding-bottom:80px}
+.arena{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;gap:2.5vw;width:min(1500px,100%);flex:1 1 0;min-height:0;margin:4px 0 8px}
+.fighter{display:grid;grid-template-rows:minmax(0,1fr) auto auto auto;justify-items:center;gap:6px;min-height:0;transition:transform .6s cubic-bezier(.2,1.4,.4,1),filter .6s,opacity .6s}
+.cbox{width:100%;height:100%;min-height:120px;container-type:size;display:grid;place-items:center}
+.fighter .cover{width:min(100cqw,100cqh);height:min(100cqw,100cqh);border-width:5px}
 .fighter.playing .cover{border-color:var(--gold);box-shadow:0 0 0 4px var(--gold),0 0 60px rgba(246,192,38,.6)}
-.fighter .t{font-size:clamp(24px,2.4vw,38px);color:var(--gold);text-align:center;line-height:1}
-.fighter .a{font-size:clamp(18px,1.6vw,24px);text-align:center}
-.fighter .meta{display:flex;gap:8px;align-items:center}
-.gtag{border-radius:999px;padding:1px 10px;font-size:15px;color:#111}
-.bar{width:100%;height:14px;border-radius:99px;background:#26231d;overflow:hidden;opacity:0;transition:opacity .3s}
+.fighter .t{font-size:clamp(22px,2.2vw,36px);color:var(--gold);text-align:center;line-height:1.05;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance;margin-top:4px}
+.fighter .a{font-size:clamp(17px,1.5vw,24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fighter .meta{display:flex;gap:8px;align-items:center;max-width:100%}
+.gtag{flex:none;border-radius:999px;padding:1px 10px;font-size:15px;color:#111}
+.dres{display:flex;align-items:center;gap:12px;width:min(100%,440px);min-height:36px}
+.bar{flex:1;height:14px;border-radius:99px;background:#26231d;overflow:hidden;opacity:0;transition:opacity .3s}
 .bar i{display:block;height:100%;width:0;background:var(--gold);transition:width 1s cubic-bezier(.2,.8,.2,1)}
-.fighter .pct{font-size:30px;color:var(--gold);min-height:34px}
-.fighter.win{transform:scale(1.06)}
+.fighter .pct{font-size:clamp(20px,2vw,30px);color:var(--gold);white-space:nowrap}
+.fighter.win{transform:scale(1.04)}
 .fighter.win .cover{border-color:var(--ok);box-shadow:0 0 0 4px var(--ok),0 0 80px rgba(79,224,138,.6)}
-.fighter.lose{filter:grayscale(1) brightness(.45);transform:scale(.9)}
-.vs{font-family:var(--disp);font-size:clamp(60px,7vw,120px);color:#fff;text-shadow:0 0 24px var(--red),0 0 60px var(--red);animation:pulse 1.4s ease-in-out infinite}
+.fighter.lose{filter:grayscale(1) brightness(.45);transform:scale(.94)}
+.vs{align-self:center;font-family:var(--disp);font-size:clamp(48px,6vw,110px);color:#fff;text-shadow:0 0 24px var(--red),0 0 60px var(--red);animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.12)}}
-.dvts{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;min-height:36px}
-.dvts .av{width:34px;height:34px;animation:drop .5s cubic-bezier(.2,1.6,.4,1) both}
-.dbanner{font-size:clamp(24px,2.6vw,36px);min-height:48px;text-align:center;color:var(--line);display:flex;align-items:center;gap:14px;justify-content:center}
+.dvts{position:absolute;top:8px;left:8px;right:8px;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;z-index:2}
+.dvts .av{width:clamp(30px,3vw,44px);height:auto;aspect-ratio:1;animation:drop .5s cubic-bezier(.2,1.6,.4,1) both;filter:drop-shadow(0 3px 8px rgba(0,0,0,.7))}
+.dbanner{font-size:clamp(20px,2.1vw,32px);line-height:1.2;min-height:2.5em;max-width:min(1150px,100%);text-align:center;color:var(--line);text-wrap:balance}
 .dbanner b{color:var(--gold);font-weight:400}
-.ring{width:56px;height:56px;border-radius:50%;background:conic-gradient(var(--red) var(--p,100%),#2a2620 0);display:grid;place-items:center;font-size:24px}
-.ring span{width:44px;height:44px;border-radius:50%;background:var(--bg);display:grid;place-items:center}
-.vetostamp{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-10deg);z-index:40;font-family:var(--disp);font-size:clamp(90px,14vw,240px);color:var(--red);border:12px solid var(--red);border-radius:24px;padding:0 40px;background:rgba(0,0,0,.6);text-shadow:0 0 30px var(--red);display:flex;align-items:center;gap:24px;animation:vstamp .6s cubic-bezier(.2,1.8,.4,1) both;pointer-events:none}
-.vetostamp.save{font-size:clamp(56px,8vw,150px);color:var(--ok);border-color:var(--ok);text-shadow:0 0 30px var(--ok);transform:translate(-50%,-50%) rotate(-6deg)}
-.vetostamp small{font-family:"Bebas Neue";font-size:.25em;color:#fff;display:block;text-shadow:none}
+.ring{display:inline-grid;vertical-align:middle;margin:0 8px;width:46px;height:46px;border-radius:50%;background:conic-gradient(var(--red) var(--p,100%),#2a2620 0);place-items:center;font-size:22px}
+.ring span{width:36px;height:36px;border-radius:50%;background:var(--bg);display:grid;place-items:center}
+.vetostamp{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-10deg);z-index:40;font-family:var(--disp);font-size:clamp(90px,14vw,240px);color:var(--red);border:12px solid var(--red);border-radius:24px;padding:0 40px;background:rgba(0,0,0,.6);text-shadow:0 0 30px var(--red);display:flex;align-items:center;gap:24px;animation:vstamp .6s cubic-bezier(.2,1.8,.4,1) both;pointer-events:none;max-width:94vw}
+.vetostamp.save{font-size:clamp(50px,7vw,140px);color:var(--ok);border-color:var(--ok);text-shadow:0 0 30px var(--ok);transform:translate(-50%,-50%) rotate(-6deg)}
+.vetostamp.save .av{flex:none;width:clamp(90px,10vw,140px);height:auto}
+.vetostamp small{font-family:"Bebas Neue";font-size:max(.28em,20px);line-height:1.1;color:#fff;display:block;text-shadow:none;max-width:min(52vw,720px);text-wrap:balance}
 @keyframes vstamp{from{transform:translate(-50%,-50%) rotate(-10deg) scale(4);opacity:0}}
 .shake{animation:shake .5s}
 @keyframes shake{20%{transform:translate(-14px,6px)}40%{transform:translate(12px,-8px)}60%{transform:translate(-8px,4px)}80%{transform:translate(6px,-2px)}}
-.bye{font-family:system-ui,sans-serif;letter-spacing:0;font-size:20px;color:#cfc7b5;margin-top:10px}
+.bye{font-family:system-ui,sans-serif;letter-spacing:0;font-size:20px;color:#cfc7b5;margin:10px auto 0;max-width:min(900px,90vw);text-wrap:balance}
 
 /* ---------- end ---------- */
 #end{justify-content:center}
@@ -259,6 +267,23 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:45}
   </div>
 </section>
 
+<section class="screen" id="pause">
+  <div class="joinbox">
+    <div class="k">Entrá desde tu celu</div>
+    <div class="qr" id="pQr"></div>
+    <div class="url sys" id="pUrl"></div>
+    <div class="k" style="margin-top:8px">Código de sala</div>
+    <div class="code" id="pCode"></div>
+  </div>
+  <div class="lobbyR">
+    <h2>Sala de espera</h2>
+    <div class="where" id="pWhere"></div>
+    <div class="hint">Seguimos donde quedamos. Entren desde el mismo celu que la vez pasada; si cambiaron de celu, toquen su avatar con 💤 para recuperar su perfil.</div>
+    <div class="plist" id="pList"></div>
+    <div class="lobbyfoot"><div id="pInfo"></div><button class="btn pri" id="bGo">Seguir jugando →</button></div>
+  </div>
+</section>
+
 <section class="screen" id="draw">
   <h1 class="title">Sorteando grupos</h1>
   <div class="gtiles" id="gtiles"></div>
@@ -314,8 +339,8 @@ import {
   R, set, get, update, remove, onValue, onChildAdded, serverTimestamp,
   $, $$, esc, norm, sleep, shuffle, store, newCode, CODE_RX,
   GENRES, GENRE_COLOR, cover, preview, avatarSVG, AVATARS, sfx, watchUpdates, keepAwake
-} from './shared.js?v=261208235357';
-const BUILD = '261208235357'; // set by the publish script, together with version.txt and the import above
+} from './shared.js?v=261209025202';
+const BUILD = '261209025202'; // set by the publish script, together with version.txt and the import above
 watchUpdates(BUILD);
 keepAwake();
 
@@ -327,10 +352,10 @@ let groupUnsub = null, duelUnsub = null, vetoUnsub = null;
 const audio = new Audio(); audio.preload = 'auto';
 const PREV_MS = () => (fast ? 5 : 10) * 1000;
 
-const SCREENS = ['home', 'lobby', 'draw', 'group', 'dmintro', 'round', 'duel', 'end'];
+const SCREENS = ['home', 'lobby', 'pause', 'draw', 'group', 'dmintro', 'round', 'duel', 'end'];
 function show(id) {
   SCREENS.forEach(s => $('#' + s).classList.toggle('on', s === id));
-  $('#roomPill').style.display = code && id !== 'home' && id !== 'lobby' ? 'flex' : 'none';
+  $('#roomPill').style.display = code && !['home', 'lobby', 'pause'].includes(id) ? 'flex' : 'none';
 }
 const writeSt = patch => { Object.assign(ST, patch); return update(R(code, 'st'), patch); };
 const online = () => Object.entries(P).filter(([, p]) => p && p.on);
@@ -378,7 +403,8 @@ async function enterRoom(c) {
   }));
   subs.push(onValue(R(c, 'subs'), s => { SUBS = s.val() || {}; if (ST.ph === 'lobby') renderLobby(); }));
   subs.push(onChildAdded(R(c, 'rx'), s => { const v = s.val(); remove(s.ref); if (v && (!v.t || Date.now() - v.t < 15000)) reaction(v); }));
-  route();
+  // a game already under way waits in a lobby until the host continues; a new or finished one goes straight in
+  if (ST.ph && ST.ph !== 'lobby' && ST.ph !== 'end') showPause(); else route();
 }
 function route() {
   const ph = ST.ph;
@@ -391,19 +417,53 @@ function route() {
 }
 function onPlayers() {
   if (ST.ph === 'lobby') renderLobby();
+  if ($('#pause').classList.contains('on')) renderPause();
   if ($('#group').classList.contains('on')) renderStrip();
   if ($('#duel').classList.contains('on')) checkDuelVotes();
 }
 
 /* ================= lobby ================= */
 function joinURL() { return new URL('./', location.href).href + '?c=' + code; }
+function fillJoin(qr, url, cd) {
+  $(cd).textContent = code;
+  const u = joinURL(); $(url).textContent = u.replace(/^https?:\/\//, '');
+  try { const q = qrcode(0, 'M'); q.addData(u); q.make(); $(qr).innerHTML = q.createSvgTag({ cellSize: 6, margin: 1, scalable: true }); } catch { $(qr).textContent = ''; }
+}
 function showLobby() {
   stopAudio(); show('lobby');
-  $('#code').textContent = code;
-  const u = joinURL(); $('#url').textContent = u.replace(/^https?:\/\//, '');
-  try { const q = qrcode(0, 'M'); q.addData(u); q.make(); $('#qr').innerHTML = q.createSvgTag({ cellSize: 6, margin: 1, scalable: true }); } catch { $('#qr').textContent = ''; }
+  fillJoin('#qr', '#url', '#code');
   renderLobby();
 }
+
+/* ================= waiting room when a game is resumed ================= */
+function whereText() {
+  const ph = ST.ph, d = ST.duel || {};
+  if (ph === 'draw') return 'Por sortear los grupos';
+  if (ph === 'groups') return `Fase de grupos · grupo ${(ST.gi || 0) + 1} de ${ST.gn || GROUPS.length}`;
+  if (ph === 'dmintro') return 'Por arrancar el deathmatch';
+  if (ph === 'duel') return `Deathmatch · ${esc(d.rn || (DM && DM.name) || '')}${d.i ? ` · duelo ${d.i} de ${d.n}` : ''}${ST.left ? ` · quedan ${ST.left} temas` : ''}`;
+  return '';
+}
+async function showPause() {
+  stopAudio(); show('pause');
+  fillJoin('#pQr', '#pUrl', '#pCode');
+  $('#pWhere').innerHTML = whereText();
+  renderPause();
+  // phones show a waiting screen until the host continues
+  await writeSt({ pause: true, now: null });
+}
+function renderPause() {
+  const ids = Object.keys(P).sort((a, b) => (P[b].on ? 1 : 0) - (P[a].on ? 1 : 0) || (P[a].at || 0) - (P[b].at || 0));
+  const have = new Set($$('#pList .pcard').map(e => e.dataset.p));
+  $('#pList').innerHTML = ids.map(id => { const p = P[id];
+    return `<div class="pcard ${p.on ? 'ready' : 'off'}" data-p="${id}" style="${have.has(id) ? 'animation:none' : ''}">${avatarSVG(p.av, 110)}<div class="nm">${esc(p.name)}</div><div class="ct">${p.on ? '¡Conectado!' : 'Todavía no volvió'}</div></div>`; }).join('');
+  const on = ids.filter(id => P[id].on).length;
+  $('#pInfo').innerHTML = `<b>${on}</b> de <b>${ids.length}</b> conectados`;
+}
+$('#bGo').onclick = async () => {
+  $('#bGo').disabled = true;
+  try { await writeSt({ pause: null }); sfx('reveal'); route(); } finally { $('#bGo').disabled = false; }
+};
 function renderLobby() {
   if (!$('#lobby').classList.contains('on')) return;
   const ids = Object.keys(P).sort((a, b) => (P[a].at || 0) - (P[b].at || 0));
@@ -740,9 +800,9 @@ async function showRound() {
 let dPhase = 'idle', dVotes = {}, dWin = null, dVetoBy = null, vetoTimer = 0;
 function fighterHTML(sid) {
   const s = song(sid);
-  return `<button class="cover"><img src="${esc(cover(s.al))}" alt=""><span class="eq"><i></i><i></i><i></i><i></i></span></button>
+  return `<div class="cbox"><button class="cover"><img src="${esc(cover(s.al))}" alt=""><span class="eq"><i></i><i></i><i></i><i></i></span><div class="dvts"></div></button></div>
     <div class="t">${esc(s.t)}</div><div class="meta"><span class="a">${esc(s.a)}</span><span class="gtag" style="background:${GENRE_COLOR[s.g]}">${esc(GENRES[s.g] || '')}</span></div>
-    <div class="bar"><i></i></div><div class="pct"></div><div class="dvts"></div>`;
+    <div class="dres"><div class="bar"><i></i></div><div class="pct"></div></div>`;
 }
 async function startDuel() {
   stopAudio(); const my = run;
@@ -833,7 +893,7 @@ async function duelResult() {
   // veto window
   const VETO_S = 4; let left = VETO_S;
   const loser = dWin === a ? b : a;
-  $('#dBanner').innerHTML += ` <span class="ring" id="vring" style="--p:100%"><span>${left}</span></span> ¿Alguien <b style="color:var(--ok)">salva</b> a ${esc(song(loser).t)}?`;
+  $('#dBanner').innerHTML += `<br><span class="ring" id="vring" style="--p:100%"><span>${left}</span></span> ¿Alguien <b style="color:var(--ok)">salva</b> a ${esc(song(loser).t)}?`;
   vetoUnsub = onValue(R(code, 'veto/' + ST.duel.k), s => { const x = s.val(); if (x && x.p && !dVetoBy) applyVeto(x.p); });
   vetoTimer = setInterval(async () => {
     left--; const r = $('#vring'); if (r) { r.style.setProperty('--p', (left / VETO_S * 100) + '%'); r.querySelector('span').textContent = left; }

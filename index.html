@@ -431,8 +431,8 @@ import {
   db, R, ref, set, get, update, remove, push, onValue, onDisconnect, runTransaction, serverTimestamp,
   $, $$, esc, norm, store, myId, CODE_RX, GENRES, GENRE_COLOR, EMOJIS, cover, searchSongs, AVATARS, avatarSVG, avatarURL, sfx,
   watchUpdates, keepAwake
-} from './shared.js?v=261208235357';
-const BUILD = '261208235357'; // set by the publish script, together with version.txt and the import above
+} from './shared.js?v=261209025202';
+const BUILD = '261209025202'; // set by the publish script, together with version.txt and the import above
 
 /* ================= state ================= */
 const PID = myId();
@@ -760,7 +760,7 @@ function setOn() {
 function startRoom() {
   pend = store.get(`pend-${CODE}-${PID}`, []);
   W('st', 'st', (v, prev) => {
-    const sg = s => s ? [s.ph, s.gi, s.gstep, s.duel && s.duel.k, s.duel && s.duel.step].join('|') : '';
+    const sg = s => s ? [s.ph, s.gi, s.gstep, s.duel && s.duel.k, s.duel && s.duel.step, !!s.pause].join('|') : '';
     if (prev !== undefined && sg(v) !== sg(prev)) buzz([30, 50, 30]);
     if (v && v.ph && v.ph !== 'lobby') ensurePool();
   });
@@ -813,6 +813,8 @@ function render() {
   if (ph === 'groups') acc = gcol(groupGenre(gi));
   if (ph === 'dmintro') acc = '#ff3b3b';
   document.body.style.setProperty('--acc', acc);
+  // resumed game: everyone waits until the host continues
+  if (st.pause && ph !== 'lobby' && ph !== 'end') { document.body.style.setProperty('--acc', '#f6c026'); return show('pause', scrPause); }
   switch (ph) {
     case 'lobby': return show('lobby', scrLobby);
     case 'draw': return show('draw', scrDraw);
@@ -972,6 +974,33 @@ function scrLobby() {
     }
   }
   return { el, update: upd };
+}
+
+/* ----- pause: waiting room of a resumed game ----- */
+function scrPause() {
+  const el = mk(`<div class="center">
+    <p class="kick">SALA DE ESPERA</p><h1 class="title">¡Volvimos!</h1>
+    ${vinylHTML('md idle')}
+    <p class="lead" data-where></p>
+    <p class="lead">Seguimos donde quedamos, con tus temas, votos dobles y salvadas. Arranca cuando la pantalla toque <b>Seguir jugando</b>.</p>
+    <h2 class="lbl" style="align-self:stretch">Conectados <small data-n></small></h2>
+    <div class="ppl" data-ppl style="justify-content:center"></div>
+    ${LOOK}</div>`);
+  let sig = '';
+  return {
+    el, update() {
+      const st = ST(), d = st.duel || {};
+      const where = st.ph === 'groups' ? `Íbamos por el <b>grupo ${(+st.gi || 0) + 1}${st.gn ? ` de ${st.gn}` : ''}</b>.`
+        : st.ph === 'duel' ? `Íbamos por el <b>deathmatch</b>${d.i ? `: duelo ${d.i} de ${d.n}` : ''}${st.left ? `, quedan ${st.left} temas` : ''}.`
+        : st.ph === 'dmintro' ? 'Estamos por arrancar el <b>deathmatch</b>.' : '';
+      const w = qq(el, '[data-where]'); if (w.innerHTML !== where) w.innerHTML = where;
+      const ps = Object.entries(V('players') || {}).filter(([, p]) => p && p.name != null).sort((a, b) => (b[1].on ? 1 : 0) - (a[1].on ? 1 : 0) || (a[1].at || 0) - (b[1].at || 0));
+      const s = JSON.stringify(ps.map(([k, p]) => [k, p.name, p.av, !!p.on]));
+      if (s === sig) return; sig = s;
+      qq(el, '[data-ppl]').innerHTML = ps.map(([k, p]) => `<div class="pp ${p.on ? 'rdy' : 'off'} ${k === PID ? 'me' : ''}" title="${esc(p.name)}">${avatarSVG(p.av || 0, 52)}<span>${esc(p.name)}</span><span class="sr">${p.on ? 'conectado' : 'todavía no volvió'}</span></div>`).join('');
+      qq(el, '[data-n]').textContent = `${ps.filter(([, p]) => p.on).length}/${ps.length}`;
+    }
+  };
 }
 
 /* ----- draw ----- */
