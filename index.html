@@ -247,6 +247,7 @@ input:focus-visible{outline:none}
 .minis{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:330px}
 .mini{width:34px;transition:transform .3s,opacity .3s,box-shadow .3s;opacity:.45;border-radius:8px}
 .mini .cv{border-radius:7px}
+.mini .hid{display:grid;place-items:center;aspect-ratio:1;border-radius:7px;border:1.5px dashed var(--acc);color:var(--acc);font-weight:700;font-size:15px;background:rgba(255,255,255,.04)}
 .mini.on{opacity:1;transform:translateY(-4px) scale(1.18);box-shadow:0 0 0 2px var(--acc),0 0 16px var(--acc)}
 
 /* ---------- vote ---------- */
@@ -957,10 +958,12 @@ function scrListen(gi) {
     <div><h1 class="stitle" data-t></h1><p class="sart" data-a></p></div>
     <div class="minis" data-mini aria-hidden="true"></div>
     ${LOOK}</div>`);
-  let last, ms = '', hs = '';
+  let last, ms = '', hs = '', seen = -1;
   return {
     el, update() {
       const st = ST(), g = groupGenre(gi), sids = groupSids(gi);
+      // Songs are played in group order: only reveal the covers the big screen has already shown.
+      seen = Math.max(seen, sids.indexOf(st.now));
       el.style.setProperty('--acc', gcol(g));
       const h = ghead(st, g); if (h !== hs) { hs = h; qq(el, '[data-gh]').innerHTML = h; }
       const s = song(st.now), key = st.now + '|' + !!s;
@@ -976,7 +979,7 @@ function scrListen(gi) {
         qq(el, '[data-eq]').hidden = !st.now;
         if (s && mySids().has(st.now)) qq(el, '[data-a]').innerHTML = `${esc(s.a)} <span class="tag">TUYO</span>`;
       }
-      const m = sids.map(sid => `<span class="mini ${sid === st.now ? 'on' : ''}">${coverImg(song(sid), 56)}</span>`).join('');
+      const m = sids.map((sid, k) => `<span class="mini ${sid === st.now ? 'on' : ''}">${k <= seen ? coverImg(song(sid), 56) : '<span class="hid">?</span>'}</span>`).join('');
       if (m !== ms) { ms = m; qq(el, '[data-mini]').innerHTML = m; }
     }
   };
