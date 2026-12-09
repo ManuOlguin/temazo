@@ -339,8 +339,8 @@ import {
   R, set, get, update, remove, onValue, onChildAdded, serverTimestamp,
   $, $$, esc, norm, sleep, shuffle, store, newCode, CODE_RX,
   GENRES, GENRE_COLOR, cover, preview, avatarSVG, AVATARS, sfx, watchUpdates, keepAwake
-} from './shared.js?v=261209200950';
-const BUILD = '261209200950'; // set by the publish script, together with version.txt and the import above
+} from './shared.js?v=261209202205';
+const BUILD = '261209202205'; // set by the publish script, together with version.txt and the import above
 watchUpdates(BUILD);
 keepAwake();
 
@@ -826,26 +826,40 @@ async function startDuel() {
   if (existing) return duelToVote();
   dPhase = 'listen'; dStep = -1; duelNext();
 }
-let dStep = -1;
+let dStep = -1, openT = 0;
+const OPEN_AFTER = 1000; // voting opens once the second song has played this long
 function duelNext(all) {
-  clearTimeout(timer); const my = run;
+  clearTimeout(timer); clearTimeout(openT); const my = run;
+  if (dPhase !== 'listen') {
+    // voting is already open: the second song's preview time ran out, so it stops
+    if (dPhase === 'vote' && audio.dataset.sid === ST.duel.b) { audio.pause(); markPlaying(null); update(R(code, 'st'), { now: null }); ST.now = null; }
+    return;
+  }
   if (all) return duelToVote();
   dStep++;
   if (dStep > 1) return duelToVote();
-  const sid = dStep ? ST.duel.b : ST.duel.a, el = dStep ? $('#fB') : $('#fA');
-  $('#dBanner').innerHTML = `Suena <b>${dStep ? 'el retador' : 'el primero'}</b>… click salta`;
+  const step = dStep, sid = step ? ST.duel.b : ST.duel.a, el = step ? $('#fB') : $('#fA');
+  $('#dBanner').innerHTML = `Suena <b>${step ? 'el retador' : 'el primero'}</b>… click salta`;
   update(R(code, 'st'), { now: sid }); ST.now = sid; audio.dataset.sid = sid;
-  playSid(sid, el).then(ok => { if (my !== run) return; if (!ok) timer = setTimeout(() => duelNext(), 900); });
+  playSid(sid, el).then(ok => {
+    if (my !== run || dStep !== step) return;
+    if (!ok) { clearTimeout(timer); timer = setTimeout(() => duelNext(), 900); }
+    else if (step === 1) openT = setTimeout(() => { if (my === run && dPhase === 'listen') duelToVote(true); }, OPEN_AFTER);
+  });
   timer = setTimeout(() => duelNext(), PREV_MS());
 }
 function duelToggle(sid, el) {
+  clearTimeout(timer); // the host took over the sound: no automatic stop
   if (curEl === el && !audio.paused) { audio.pause(); markPlaying(null); return; }
   audio.dataset.sid = sid; playSid(sid, el);
 }
-async function duelToVote() {
-  clearTimeout(timer); audio.pause(); markPlaying(null);
+// keep = the second song goes on playing while people vote
+async function duelToVote(keep) {
+  clearTimeout(openT);
+  if (dPhase === 'vote') return;
+  if (!keep) { clearTimeout(timer); audio.pause(); markPlaying(null); }
   dPhase = 'vote';
-  ST.duel.step = 'vote'; await writeSt({ duel: ST.duel, now: null });
+  ST.duel.step = 'vote'; await writeSt(keep ? { duel: ST.duel } : { duel: ST.duel, now: null });
   sfx('tick'); renderDuelVotes(); checkDuelVotes();
 }
 function renderDuelVotes() {
@@ -861,7 +875,7 @@ function checkDuelVotes() {
 }
 async function duelResult() {
   if (dPhase !== 'vote') return;
-  dPhase = 'result'; clearTimeout(dRevealT); const my = run;
+  dPhase = 'result'; clearTimeout(dRevealT); clearTimeout(timer); const my = run;
   const v = (await get(R(code, 'dv/' + ST.duel.k))).val() || {}; dVotes = v;
   const va = Object.values(v).filter(x => x === 'a').length, vb = Object.values(v).filter(x => x === 'b').length, tot = va + vb;
   const { a, b } = ST.duel;

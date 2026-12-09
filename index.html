@@ -435,8 +435,8 @@ import {
   db, R, ref, set, get, update, remove, push, onValue, onDisconnect, runTransaction, serverTimestamp,
   $, $$, esc, norm, store, myId, CODE_RX, GENRES, GENRE_COLOR, EMOJIS, cover, searchSongs, AVATARS, avatarSVG, avatarURL, sfx,
   watchUpdates, keepAwake
-} from './shared.js?v=261209200950';
-const BUILD = '261209200950'; // set by the publish script, together with version.txt and the import above
+} from './shared.js?v=261209202205';
+const BUILD = '261209202205'; // set by the publish script, together with version.txt and the import above
 
 /* ================= state ================= */
 const PID = myId();
@@ -1247,7 +1247,7 @@ function scrDuel(k, step) {
       } else if (step === 'vote') {
         h = myv ? '¡Votaste!' : '¿Cuál sigue?';
         c.disabled = !!myv;
-        if (!myv) c.classList.add('can');
+        if (!myv) { c.classList.add('can'); if (playing) dst = `<span class="eq">${EQ}</span>SONANDO`; }
         else if (myv === side) { c.classList.add('pick'); dst = '✓ TU VOTO'; }
         else c.classList.add('dim');
       } else {
