@@ -53,6 +53,9 @@ button{font:inherit;letter-spacing:inherit;cursor:pointer;color:inherit}
 @media (prefers-reduced-motion:reduce){.bz{animation:none}}
 #home .sub{font-size:26px;color:var(--line);opacity:.85;margin:14px 0 34px}
 .homebox{display:flex;flex-direction:column;gap:14px;width:min(380px,90vw)}
+.spbtn{display:flex;flex-direction:column;align-items:center;gap:2px;border-color:#ff5fb3;color:#ff9bd0;padding:8px 22px}
+.spbtn small{font-size:14px;color:var(--line);opacity:.8}
+.spbtn:hover{border-color:#ff9bd0}
 .resume{display:flex;gap:8px}
 .resume input{flex:1;font:inherit;font-size:26px;letter-spacing:.3em;text-transform:uppercase;text-align:center;background:#0c0c0c;color:var(--gold);border:2px solid #555;border-radius:10px;min-height:48px}
 .resume input:focus{outline:0;border-color:var(--gold)}
@@ -168,6 +171,26 @@ button{font:inherit;letter-spacing:inherit;cursor:pointer;color:inherit}
 .fighter.lose{filter:grayscale(1) brightness(.45);transform:scale(.94)}
 .vs{align-self:center;font-family:var(--disp);font-size:clamp(48px,6vw,110px);color:#fff;text-shadow:0 0 24px var(--red),0 0 60px var(--red);animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.12)}}
+/* players at the sides of the ring: who already voted */
+#duel.crowd{padding-left:var(--cw);padding-right:var(--cw)}
+#duel{--cw:clamp(112px,10vw,170px)}
+.dcrowd{position:absolute;top:50%;transform:translateY(-50%);width:var(--cw);display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1.6vh,16px);z-index:4;pointer-events:none}
+.dcrowd.l{left:0}.dcrowd.r{right:0}
+.dp{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;transition:opacity .35s,filter .35s;animation:popin .45s cubic-bezier(.2,1.5,.4,1) both}
+.dp .dring{position:relative;display:block;border-radius:50%;line-height:0;transition:box-shadow .3s}
+.dp .av{width:var(--ds,64px);height:var(--ds,64px);display:block}
+.dp .nm{font-size:clamp(13px,1.15vw,17px);max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--line);line-height:1.15}
+.dp .st{font-size:12px;letter-spacing:.06em;color:var(--mute);line-height:1;min-height:12px}
+.dp .ck{position:absolute;right:-6px;bottom:-4px;width:28px;height:28px;border-radius:50%;background:var(--ok);color:#06210f;font:800 17px/28px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 3px #0b0a09,0 0 16px rgba(79,224,138,.7);transform:scale(0);transition:transform .4s cubic-bezier(.2,1.7,.4,1)}
+.dp.wait .dring{box-shadow:0 0 0 3px rgba(246,192,38,.25);animation:think 1.3s ease-in-out infinite}
+.dp.wait .st{color:var(--gold)}
+.dp.voted .dring{box-shadow:0 0 0 3px var(--ok),0 0 22px rgba(79,224,138,.45)}
+.dp.voted .ck{transform:scale(1)}
+.dp.voted .st{color:var(--ok)}
+.dp.idle{opacity:.92}
+.dp.miss{opacity:.38;filter:grayscale(.8)}
+@keyframes think{50%{box-shadow:0 0 0 6px rgba(246,192,38,.55)}}
+@media (prefers-reduced-motion:reduce){.dp.wait .dring{animation:none}}
 .dvts{position:absolute;top:8px;left:8px;right:8px;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;z-index:2}
 .dvts .av{width:clamp(30px,3vw,44px);height:auto;aspect-ratio:1;animation:drop .5s cubic-bezier(.2,1.6,.4,1) both;filter:drop-shadow(0 3px 8px rgba(0,0,0,.7))}
 .dbanner{font-size:clamp(20px,2.1vw,32px);line-height:1.2;min-height:2.5em;max-width:min(1150px,100%);text-align:center;color:var(--line);text-wrap:balance}
@@ -221,6 +244,8 @@ button{font:inherit;letter-spacing:inherit;cursor:pointer;color:inherit}
 .pz{display:flex;gap:10px;align-items:center;text-align:left;width:100%;background:rgba(0,0,0,.4);border-radius:10px;padding:6px 10px}
 .pz .e{font-size:30px}.pz b{display:block;font-weight:400;font-size:21px;color:#fff;line-height:1.05}.pz small{font-family:system-ui,sans-serif;letter-spacing:0;font-size:13px;color:#cfc7b5}
 .endnav{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:12px;z-index:20;align-items:center;font-size:18px;color:var(--mute)}
+.eclose{position:fixed;right:22px;bottom:18px;z-index:20;font-size:18px;padding:6px 16px;min-height:42px;border-color:#5a3a3a;color:#ff9a9a}
+.eclose.arm{background:var(--red);border-color:var(--red);color:#fff}
 
 /* ---------- reactions ---------- */
 #rx{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
@@ -245,6 +270,7 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:45}
   <div class="sub">La mejor canción en español, según ustedes</div>
   <div class="homebox">
     <button class="btn pri" id="bCreate">Crear sala</button>
+    <button class="btn spbtn" id="bSpecial" data-sp="shakira">Especial Shakira<small class="sys">Solo deathmatch · sus mejores temas</small></button>
     <div class="resume"><input id="iCode" maxlength="6" placeholder="CÓDIGO" aria-label="Código de sala para retomar"><button class="btn" id="bResume">Retomar</button></div>
     <div class="sys" id="homeMsg" style="min-height:20px;color:#ff8a8a;font-size:15px;text-align:center"></div>
   </div>
@@ -260,7 +286,7 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:45}
   </div>
   <div class="lobbyR">
     <h2>Sala de espera</h2>
-    <div class="hint">Elegí tu avatar y cargá entre 5 y 10 temas que no pueden faltar.</div>
+    <div class="hint" id="lobbyHint">Elegí tu avatar y cargá entre 5 y 10 temas que no pueden faltar.</div>
     <div class="plist" id="plist"></div>
     <div class="sizer"><span class="k">¿Cuántas canciones?</span><div class="szs" id="sizes"></div></div>
     <div class="lobbyfoot"><div id="lobbyInfo"></div><button class="btn pri" id="bStart" disabled>Cerrar listas y sortear grupos</button></div>
@@ -321,12 +347,14 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:45}
     <div class="fighter" id="fB"></div>
   </div>
   <div class="dbanner" id="dBanner"></div>
+  <div class="dcrowd l" id="dcL" aria-label="Jugadores"></div><div class="dcrowd r" id="dcR" aria-label="Jugadores"></div>
   <div class="hostbar"><button class="btn" id="dVote">Votar ya</button><button class="btn" id="dReveal">Cerrar votación</button><button class="btn pri" id="dNext">Siguiente →</button></div>
 </section>
 
 <section class="screen" id="end">
   <div id="slides" style="width:100%;display:flex;justify-content:center"></div>
   <div class="endnav"><button class="btn" id="ePrev">←</button><span id="ePos"></span><button class="btn pri" id="eNext">→</button></div>
+  <button class="btn eclose" id="eClose">Cerrar sala</button>
 </section>
 
 <div id="rx"></div><div id="toast"></div><canvas id="fx"></canvas>
@@ -339,13 +367,16 @@ import {
   R, set, get, update, remove, onValue, onChildAdded, serverTimestamp,
   $, $$, esc, norm, sleep, shuffle, store, newCode, CODE_RX,
   GENRES, GENRE_COLOR, cover, preview, avatarSVG, AVATARS, sfx, watchUpdates, keepAwake
-} from './shared.js?v=261209202205';
-const BUILD = '261209202205'; // set by the publish script, together with version.txt and the import above
+} from './shared.js?v=261212014530';
+const BUILD = '261212014530'; // set by the publish script, together with version.txt and the import above
 watchUpdates(BUILD);
 keepAwake();
 
 /* ================= state ================= */
 let code = null, ST = {}, P = {}, SUBS = {}, POOL = {}, BY = {}, GROUPS = [], RES = {}, DM = null, RXC = {}, RXP = {}, CAT = [];
+// artist specials: no group stage, every song goes straight to the deathmatch
+const SPECIALS = { shakira: { name: 'Shakira', file: 'esp-shakira.json', title: 'La mejor canción de Shakira' } };
+let SP = null, SPLIST = [];
 let fast = store.get('fast', false), muted = false, run = 0, timer = 0;
 const subs = [];               // firebase unsubscribers for the room
 let groupUnsub = null, duelUnsub = null, vetoUnsub = null;
@@ -376,6 +407,12 @@ $('#bCreate').onclick = async () => {
   await set(R(c), { info: { created: serverTimestamp(), title: 'Temazo de todos los tiempos' }, st: { ph: 'lobby' } });
   enterRoom(c);
 };
+$('#bSpecial').onclick = async () => {
+  const id = $('#bSpecial').dataset.sp, sp = SPECIALS[id];
+  let c; for (let i = 0; i < 6; i++) { c = newCode(); if (!(await get(R(c, 'info'))).exists()) break; }
+  await set(R(c), { info: { created: serverTimestamp(), title: sp.title, special: id, size: 0 }, st: { ph: 'lobby', sp: id, spName: sp.name } });
+  enterRoom(c);
+};
 $('#bResume').onclick = async () => {
   const c = $('#iCode').value.trim().toUpperCase();
   if (!CODE_RX.test(c)) return $('#homeMsg').textContent = 'Código inválido';
@@ -392,7 +429,10 @@ async function enterRoom(c) {
   CAT = await fetch('catalog.json').then(r => r.json()).catch(() => []);
   const snap = (await get(R(c))).val() || {};
   ST = snap.st || { ph: 'lobby' }; POOL = snap.pool || {}; BY = snap.by || {}; GROUPS = snap.groups || [];
+  SP = snap.info && SPECIALS[snap.info.special] ? snap.info.special : null;
+  SPLIST = SP ? await fetch(SPECIALS[SP].file).then(r => r.json()).catch(() => []) : [];
   if (snap.info && snap.info.size != null) SIZE = +snap.info.size || 0;
+  else if (!SP && !SIZES.includes(SIZE)) SIZE = 150;
   RES = snap.res || {}; DM = snap.dm || null; RXC = snap.rxc || {}; RXP = snap.rxp || {}; P = snap.players || {};
   if (DM) ['cur', 'nxt', 'hadBye', 'log'].forEach(k => DM[k] = DM[k] || []);
   let first = true;
@@ -419,7 +459,7 @@ function onPlayers() {
   if (ST.ph === 'lobby') renderLobby();
   if ($('#pause').classList.contains('on')) renderPause();
   if ($('#group').classList.contains('on')) renderStrip();
-  if ($('#duel').classList.contains('on')) checkDuelVotes();
+  if ($('#duel').classList.contains('on')) { checkDuelVotes(); renderCrowd(); }
 }
 
 /* ================= lobby ================= */
@@ -432,6 +472,12 @@ function fillJoin(qr, url, cd) {
 function showLobby() {
   stopAudio(); show('lobby');
   fillJoin('#qr', '#url', '#code');
+  const sp = SP && SPECIALS[SP];
+  $('#lobby h2').textContent = sp ? `Especial ${sp.name}` : 'Sala de espera';
+  $('#lobbyHint').textContent = sp
+    ? `Elegí tu avatar. Ya están los temas más escuchados de ${sp.name}; si falta alguno, cada uno puede sumar hasta 3 (es opcional). Sin grupos: todo deathmatch.`
+    : 'Elegí tu avatar y cargá entre 5 y 10 temas que no pueden faltar.';
+  $('#bStart').textContent = sp ? 'Arrancar el deathmatch' : 'Cerrar listas y sortear grupos';
   renderLobby();
 }
 
@@ -470,25 +516,32 @@ function renderLobby() {
   const have = new Set($$('#plist .pcard').map(e => e.dataset.p));
   const html = ids.map(id => {
     const p = P[id], n = Object.keys(SUBS[id] || {}).length;
-    return `<div class="pcard ${p.ready ? 'ready' : ''} ${p.on ? '' : 'off'}" data-p="${id}" style="${have.has(id) ? 'animation:none' : ''}">${avatarSVG(p.av, 110)}<div class="nm">${esc(p.name)}</div><div class="ct">${p.ready ? '¡Listo! ' : ''}${n} tema${n === 1 ? '' : 's'}</div></div>`;
+    const ct = SP ? (p.ready ? `¡Listo!${n ? ` · sumó ${n}` : ''}` : n ? `sumó ${n}` : 'eligiendo…') : `${p.ready ? '¡Listo! ' : ''}${n} tema${n === 1 ? '' : 's'}`;
+    return `<div class="pcard ${p.ready ? 'ready' : ''} ${p.on ? '' : 'off'}" data-p="${id}" style="${have.has(id) ? 'animation:none' : ''}">${avatarSVG(p.av, 110)}<div class="nm">${esc(p.name)}</div><div class="ct">${ct}</div></div>`;
   }).join('');
   $('#plist').innerHTML = html || '<div class="sys" style="color:var(--mute);font-size:18px">Todavía no entró nadie…</div>';
+  const base = SP ? SPLIST : CAT, sizes = SP ? SP_SIZES : SIZES;
   const extra = new Set(); Object.values(SUBS).forEach(s => Object.keys(s || {}).forEach(k => extra.add(k)));
-  const catIds = new Set(CAT.map(s => 'd' + s.dz)); let nuevos = 0; extra.forEach(k => { if (!catIds.has(k)) nuevos++; });
-  const total = CAT.length + nuevos, sizeOf = v => v ? Math.min(total, Math.max(v, extra.size)) : total;
-  $('#sizes').innerHTML = SIZES.filter(v => !v || v < total).map(v =>
-    `<button class="sz ${v === SIZE || (!v && SIZE >= total) ? 'on' : ''}" data-v="${v}">${v || `Todas (${total})`}<small>${estDur(sizeOf(v))}</small></button>`).join('');
+  const catIds = new Set(base.map(s => 'd' + s.dz)); let nuevos = 0; extra.forEach(k => { if (!catIds.has(k)) nuevos++; });
+  const total = base.length + nuevos, sizeOf = v => v ? Math.min(total, Math.max(v, extra.size)) : total;
+  const dur = SP ? estDurDm : estDur;
+  $('#sizes').innerHTML = sizes.filter(v => !v || v < total).map(v =>
+    `<button class="sz ${v === SIZE || (!v && SIZE >= total) ? 'on' : ''}" data-v="${v}">${v || `Todas (${total})`}<small>${dur(sizeOf(v))}</small></button>`).join('');
   const n = sizeOf(SIZE >= total ? 0 : SIZE);
-  $('#lobbyInfo').innerHTML = `<b>${ids.length}</b> jugador${ids.length === 1 ? '' : 'es'} · <b>${n}</b> temas en competencia${extra.size ? ` (los ${extra.size} de ustedes entran seguro)` : ''}`;
+  $('#lobbyInfo').innerHTML = SP
+    ? `<b>${ids.length}</b> jugador${ids.length === 1 ? '' : 'es'} · <b>${n}</b> temas de ${esc(SPECIALS[SP].name)} · todo deathmatch${nuevos ? ` (${nuevos} sumado${nuevos === 1 ? '' : 's'} por ustedes)` : ''}`
+    : `<b>${ids.length}</b> jugador${ids.length === 1 ? '' : 'es'} · <b>${n}</b> temas en competencia${extra.size ? ` (los ${extra.size} de ustedes entran seguro)` : ''}`;
   $('#bStart').disabled = !ids.length;
 }
-$('#bStart').onclick = () => doDraw();
+$('#bStart').onclick = () => SP ? startSpecial() : doDraw();
 // how many songs enter this game (0 = all). Player songs always enter.
-const SIZES = [60, 100, 150, 250, 0];
+const SIZES = [60, 100, 150, 250, 0], SP_SIZES = [16, 32, 64, 0];
 let SIZE = 150;
+// deathmatch only: one duel less than songs, ~45 s each (~30 s in fast mode)
+function estDurDm(n) { return estMin(Math.round(Math.max(0, n - 1) * (fast ? 30 : 45) / 60)); }
 // rough length: ~15 s per song in groups + ~45% of songs reach the deathmatch at ~50 s per duel (normal mode)
-function estDur(n) {
-  const m = Math.round(n * (fast ? 26 : 37) / 60);
+function estDur(n) { return estMin(Math.round(n * (fast ? 26 : 37) / 60)); }
+function estMin(m) {
   if (m < 60) return `≈ ${Math.max(5, Math.round(m / 5) * 5)} min`;
   let h = Math.floor(m / 60), r = Math.round(m % 60 / 15) * 15; if (r === 60) { h++; r = 0; }
   return `≈ ${h} h${r ? ' ' + r : ''}`;
@@ -582,6 +635,30 @@ async function doDraw() {
   $('#drawsum').innerHTML = `<b>${Object.keys(pool).length}</b> temas · <b>${GROUPS.length}</b> grupos · pasan todos los que reciban al menos un voto`;
   await sleep(3800);
   startGroup(0);
+}
+// artist special: the most played songs (all, or the top N) plus the ones players added, straight to the deathmatch
+async function startSpecial() {
+  stopAudio();
+  const tkey = s => norm(String(s.t || '').replace(/\s*[\(\[].*?[\)\]]/g, '').replace(/\s+-\s+.*$/, ''));
+  const list = [...SPLIST].sort((a, b) => (b.r || 0) - (a.r || 0));
+  const mid = (list[list.length >> 1] || {}).r || 0;
+  const pool = {}, by = {}, byKey = {};
+  list.forEach(s => { byKey[tkey(s)] = 'd' + s.dz; });
+  Object.entries(SUBS).forEach(([pid, l]) => Object.entries(l || {}).forEach(([sid0, s]) => {
+    const sid = byKey[tkey(s)] || sid0;
+    (by[sid] = by[sid] || {})[pid] = true;
+  }));
+  const keep = new Set(Object.keys(by)), target = SIZE ? Math.max(SIZE, keep.size) : Infinity;
+  const add = (sid, s, r) => { if (!pool[sid]) pool[sid] = { dz: s.dz, t: s.t || '', a: s.a || '', al: s.al || '', g: 'pop', r }; };
+  // songs players added always enter; songs not in the list get a middle seed
+  Object.entries(SUBS).forEach(([, l]) => Object.entries(l || {}).forEach(([sid0, s]) => {
+    const sid = byKey[tkey(s)] || sid0, c = SPLIST.find(x => 'd' + x.dz === sid);
+    add(sid, c || s, c ? c.r || 0 : mid);
+  }));
+  for (const s of list) { if (Object.keys(pool).length >= target) break; add('d' + s.dz, s, s.r || 0); }
+  POOL = pool; BY = by; GROUPS = []; RES = {}; DM = null; RXC = {}; RXP = {};
+  await update(R(code), { pool, by, groups: null, res: null, dm: null, votes: null, dv: null, veto: null, final: null, rxc: null, rxp: null });
+  showDmIntro();
 }
 
 /* ================= audio ================= */
@@ -743,6 +820,8 @@ const alive = () => DM ? DM.cur.length - DM.i + DM.nxt.length : 0;
 // Group-stage strength of a song: its share of the votes cast in its group (0..1).
 // Seeds the deathmatch (strong songs meet weak ones) and breaks tied duels.
 function gScore(sid) {
+  // specials have no groups: Deezer popularity (rank, under 1,000,000) plays that role
+  if (SP) return (+song(sid).r || 0) / 1e6;
   for (let gi = 0; gi < GROUPS.length; gi++) {
     const gr = GROUPS[gi]; if (!gr || !gr.includes(sid)) continue;
     const r = RES[gi] || {}, tot = Object.values(r).reduce((x, y) => x + (+y || 0), 0);
@@ -758,6 +837,7 @@ function seedPairs(list) {
   return shuffle(pairs).flat();
 }
 function qualifiers() {
+  if (SP) return Object.keys(POOL);
   const q = [];
   GROUPS.forEach((gr, gi) => gr.forEach(s => { if (RES[gi] && RES[gi][s] > 0) q.push(s); }));
   return q;
@@ -768,7 +848,9 @@ async function showDmIntro() {
   const q = qualifiers();
   await writeSt({ ph: 'dmintro', now: null, left: q.length });
   show('dmintro');
-  $('#dmSub').innerHTML = `<b>${q.length}</b> temas sobrevivieron a la fase de grupos.<br>Duelos uno contra uno hasta que quede uno solo: los más votados de su grupo arrancan contra los menos votados.`;
+  $('#dmSub').innerHTML = SP
+    ? `Especial ${esc(SPECIALS[SP].name)}: <b>${q.length}</b> temas, sin fase de grupos.<br>Duelos uno contra uno hasta que quede uno solo: los más escuchados arrancan contra los menos escuchados.`
+    : `<b>${q.length}</b> temas sobrevivieron a la fase de grupos.<br>Duelos uno contra uno hasta que quede uno solo: los más votados de su grupo arrancan contra los menos votados.`;
   $('#bDm').onclick = () => {
     DM = { round: 1, cur: [...q], nxt: [], i: 0, hadBye: [], log: [] };
     newRound();
@@ -793,7 +875,7 @@ async function showRound() {
   $('#rWord').textContent = DM.name.toUpperCase();
   $('#rSub').innerHTML = `<b>${alive()}</b> temas · ${DM.cur.length / 2} duelo${DM.cur.length / 2 === 1 ? '' : 's'}${DM.vetoable ? ' · <b>se puede salvar</b>' : ''}`;
   const b = DM.bye && song(DM.bye);
-  $('#rBye').textContent = b ? `${b.t} (${b.a}) pasa directo a la próxima ronda por su fase de grupos.` : '';
+  $('#rBye').textContent = b ? `${b.t} (${b.a}) pasa directo a la próxima ronda ${SP ? 'por ser de los más escuchados' : 'por su fase de grupos'}.` : '';
   sfx('reveal');
   $('#bRound').onclick = () => { DM.started = true; saveDM(); startDuel(); };
 }
@@ -810,7 +892,7 @@ async function startDuel() {
   if (DM.i >= DM.cur.length) { DM.cur = [...DM.nxt]; DM.round++; return newRound(); }
   const a = DM.cur[DM.i], b = DM.cur[DM.i + 1], k = `r${DM.round}d${DM.i / 2 + 1}`;
   dWin = null; dVetoBy = null; dVotes = {};
-  show('duel');
+  show('duel'); renderCrowd();
   $('#dRound').textContent = DM.name;
   $('#dSub').textContent = `Duelo ${DM.i / 2 + 1} de ${DM.cur.length / 2} · quedan ${alive()} temas`;
   $('#fA').className = 'fighter'; $('#fB').className = 'fighter';
@@ -862,7 +944,36 @@ async function duelToVote(keep) {
   ST.duel.step = 'vote'; await writeSt(keep ? { duel: ST.duel } : { duel: ST.duel, now: null });
   sfx('tick'); renderDuelVotes(); checkDuelVotes();
 }
+// players at both sides of the ring, alternating so both columns stay even; a check once they voted
+// (only that they voted: which side shows up on the covers at the result)
+function renderCrowd() {
+  const ids = Object.keys(P).filter(id => P[id] && (P[id].on || dVotes[id])).sort((a, b) => (P[a].at || 0) - (P[b].at || 0));
+  $('#duel').classList.toggle('crowd', ids.length > 0);
+  const per = Math.ceil(ids.length / 2), h = innerHeight - 200;
+  const ds = Math.max(38, Math.min(68, Math.floor(h / Math.max(1, per) - 46)));
+  const stTxt = id => dPhase === 'vote' ? (dVotes[id] ? 'VOTÓ' : 'PENSANDO…') : dPhase === 'result' ? (dVotes[id] ? 'VOTÓ' : 'NO VOTÓ') : '';
+  const cls = id => dPhase === 'vote' ? (dVotes[id] ? 'voted' : 'wait') : dPhase === 'result' ? (dVotes[id] ? 'voted' : 'miss') : 'idle';
+  [['#dcL', 0], ['#dcR', 1]].forEach(([sel, side]) => {
+    const box = $(sel), mine = ids.filter((_, i) => i % 2 === side);
+    box.style.setProperty('--ds', ds + 'px');
+    // keep existing nodes so only the state animates, not the whole column
+    const have = new Map($$('.dp', box).map(e => [e.dataset.p, e]));
+    have.forEach((e, id) => { if (!mine.includes(id)) e.remove(); });
+    mine.forEach((id, i) => {
+      let e = have.get(id);
+      if (!e) {
+        e = document.createElement('div'); e.dataset.p = id;
+        e.innerHTML = `<span class="dring">${pAv(id, ds)}<span class="ck" aria-hidden="true">✓</span></span><span class="nm">${esc(pName(id))}</span><span class="st"></span>`;
+      }
+      if (box.children[i] !== e) box.insertBefore(e, box.children[i] || null);
+      e.className = 'dp ' + cls(id);
+      const t = stTxt(id), st = e.querySelector('.st'); if (st.textContent !== t) st.textContent = t;
+      e.setAttribute('aria-label', `${pName(id)}${t ? ': ' + t.toLowerCase() : ''}`);
+    });
+  });
+}
 function renderDuelVotes() {
+  renderCrowd();
   if (dPhase !== 'vote') return;
   const on = online().length, done = Object.keys(dVotes).length;
   $('#dBanner').innerHTML = `¡Voten! <b>${done}/${Math.max(on, done)}</b>`;
@@ -876,7 +987,7 @@ function checkDuelVotes() {
 async function duelResult() {
   if (dPhase !== 'vote') return;
   dPhase = 'result'; clearTimeout(dRevealT); clearTimeout(timer); const my = run;
-  const v = (await get(R(code, 'dv/' + ST.duel.k))).val() || {}; dVotes = v;
+  const v = (await get(R(code, 'dv/' + ST.duel.k))).val() || {}; dVotes = v; renderCrowd();
   const va = Object.values(v).filter(x => x === 'a').length, vb = Object.values(v).filter(x => x === 'b').length, tot = va + vb;
   const { a, b } = ST.duel;
   ['a', 'b'].forEach(side => {
@@ -895,7 +1006,7 @@ async function duelResult() {
   await sleep(1100); if (my !== run) return;
   setWinner(dWin);
   const wt = `<b>${esc(song(dWin).t)}</b>`, pc = x => Math.round(x * 100) + '%';
-  $('#dBanner').innerHTML = tie === 'grupo' ? `¡Empate! Pasa ${wt} por mejor fase de grupos (${pc(Math.max(sa, sb))} vs ${pc(Math.min(sa, sb))})`
+  $('#dBanner').innerHTML = tie === 'grupo' ? (SP ? `¡Empate! Pasa ${wt} por ser el más escuchado` : `¡Empate! Pasa ${wt} por mejor fase de grupos (${pc(Math.max(sa, sb))} vs ${pc(Math.min(sa, sb))})`)
     : tie === 'moneda' ? `¡Empate total! La moneda eligió a ${wt}` : `Gana ${wt}`;
   sfx('win'); burst(40);
   ST.duel.va = va; ST.duel.vb = vb;
@@ -990,7 +1101,7 @@ function awards(players, S, champ, allVotes, dvAll, rxp) {
   p = best(ids.filter(x => players[x].aporteN), x => players[x].aporte); if (p) add(p, 2, '💎', 'Cazatalentos', 'Los temas que trajo fueron los que más lejos llegaron');
   ids.forEach(x => {
     const voted = S.voted[x] && S.voted[x].has(champ), brought = BY[champ] && BY[champ][x];
-    if (voted || brought) add(x, 0, '👑', 'Corona compartida', brought ? `Trajo al campeón: ${st(champ)}` : `Votó al campeón en grupos: ${st(champ)}`);
+    if (voted || brought) add(x, 0, '👑', 'Corona compartida', brought ? `Trajo al campeón: ${st(champ)}` : (SP ? `Lo votó en sus duelos: ${st(champ)}` : `Votó al campeón en grupos: ${st(champ)}`));
   });
   DM.log.filter(l => l.v).forEach(l => { const sv = l.s || (l.w === l.a ? l.b : l.a); add(l.v, 1, '🛟', 'Ángel de la guarda', `Salvó a ${st(sv)}${sv === champ ? ' ¡y salió campeón!' : ''}`); });
   // lonely vote: song that passed the group with only this player's vote
@@ -1007,21 +1118,29 @@ function awards(players, S, champ, allVotes, dvAll, rxp) {
   ids.forEach(x => { if (P[x] && P[x].dbl === 0) add(x, 5, '✌️', 'Doble o nada', 'Quemó los 3 votos dobles'); });
   // genre authority: best average for the songs they voted in a genre (2+ votes)
   const byGenre = {}; ids.forEach(x => [...(S.voted[x] || [])].forEach(s => { const g = song(s).g; const o = ((byGenre[g] = byGenre[g] || {})[x] = byGenre[g][x] || []); o.push(S.depth[s]); }));
-  Object.entries(byGenre).forEach(([g, m]) => { const c = Object.keys(m).filter(x => m[x].length >= 2); const avg = x => m[x].reduce((a, b) => a + b, 0) / m[x].length; const w = best(c, avg, 1); if (w) add(w, 6, '🎓', `Autoridad en ${GENRES[g] || g}`, `Sus votos de ${(GENRES[g] || g).toLowerCase()} fueron los que más lejos llegaron`); });
+  if (!SP) Object.entries(byGenre).forEach(([g, m]) => { const c = Object.keys(m).filter(x => m[x].length >= 2); const avg = x => m[x].reduce((a, b) => a + b, 0) / m[x].length; const w = best(c, avg, 1); if (w) add(w, 6, '🎓', `Autoridad en ${GENRES[g] || g}`, `Sus votos de ${(GENRES[g] || g).toLowerCase()} fueron los que más lejos llegaron`); });
   // fan of an artist + fallback so everybody gets something
   ids.forEach(x => {
     const cnt = {}; [...(S.voted[x] || [])].forEach(s => { const a = song(s).a; cnt[a] = (cnt[a] || 0) + 1; });
     const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
-    if (top && top[1] >= 3) add(x, 7, '🎸', `Fan número uno de ${top[0]}`, `Votó ${top[1]} temas de ${top[0]}`);
+    if (!SP && top && top[1] >= 3) add(x, 7, '🎸', `Fan número uno de ${top[0]}`, `Votó ${top[1]} temas de ${top[0]}`);
     if (!give[x].length) add(x, 9, '🎤', 'Presente', 'Vino, votó y bancó la noche entera');
   });
   ids.forEach(x => { players[x].premios = give[x].sort((a, b) => a.pr - b.pr).slice(0, 4).map(({ e, t, d }) => ({ e, t, d })); });
+}
+// specials have no group votes: a player's picks are the songs they voted for in the duels
+function duelVoted(S, dvAll) {
+  DM.log.forEach(l => Object.entries(dvAll[l.k] || {}).forEach(([pid, side]) => {
+    const s = side === 'a' ? l.a : side === 'b' ? l.b : null;
+    if (s) (S.voted[pid] = S.voted[pid] || new Set()).add(s);
+  }));
 }
 async function champion(sid) {
   stopAudio();
   const allVotes = (await get(R(code, 'votes'))).val() || {};
   const S = computeStats(sid);
   Object.values(allVotes).forEach(g => Object.entries(g || {}).forEach(([pid, arr]) => asArr(arr).forEach(s => (S.voted[pid] = S.voted[pid] || new Set()).add(s))));
+  if (SP) duelVoted(S, (await get(R(code, 'dv'))).val() || {});
   const pct = list => list.length ? Math.round(list.reduce((p, s) => p + S.depth[s], 0) / list.length / S.max * 100) : null;
   const players = {};
   Object.keys(P).forEach(pid => {
@@ -1035,7 +1154,7 @@ async function champion(sid) {
   const dvAll = (await get(R(code, 'dv'))).val() || {};
   const rxp = (await get(R(code, 'rxp'))).val() || RXP;
   awards(players, S, sid, allVotes, dvAll, rxp);
-  const final = { champ: sid, songs: S.rankSongs.slice(0, 10), artists: S.artists.slice(0, 10).map(a => ({ a: a.a, avg: +a.avg.toFixed(2), n: a.n })), players, rx, at: Date.now() };
+  const final = { champ: sid, songs: S.rankSongs.slice(0, 10), artists: SP ? [] : S.artists.slice(0, 10).map(a => ({ a: a.a, avg: +a.avg.toFixed(2), n: a.n })), players, rx, at: Date.now() };
   await set(R(code, 'final'), final);
   await writeSt({ ph: 'end', now: null, duel: null, left: 1 });
   showEnd(final, S);
@@ -1045,7 +1164,7 @@ async function showEnd(final, S) {
   stopAudio();
   if (!final) final = (await get(R(code, 'final'))).val();
   if (!final) return;
-  if (!S) { const vs = (await get(R(code, 'votes'))).val() || {}; S = computeStats(final.champ); Object.values(vs).forEach(g => Object.entries(g || {}).forEach(([pid, arr]) => asArr(arr).forEach(s => (S.voted[pid] = S.voted[pid] || new Set()).add(s)))); }
+  if (!S) { const vs = (await get(R(code, 'votes'))).val() || {}; S = computeStats(final.champ); Object.values(vs).forEach(g => Object.entries(g || {}).forEach(([pid, arr]) => asArr(arr).forEach(s => (S.voted[pid] = S.voted[pid] || new Set()).add(s)))); if (SP) duelVoted(S, (await get(R(code, 'dv'))).val() || {}); }
   show('end');
   const c = song(final.champ), byC = Object.keys(BY[final.champ] || {});
   const votersC = Object.keys(S.voted).filter(pid => S.voted[pid].has(final.champ));
@@ -1068,7 +1187,7 @@ async function showEnd(final, S) {
   if (closest) facts.push(`<div class="fact"><img src="${esc(cover(song(closest.w).al, 250))}" alt=""><div><div class="k">El duelo más parejo · ${esc(closest.r)}</div><div class="v">${esc(song(closest.a).t)} vs ${esc(song(closest.b).t)}</div><div class="d">${closest.va} a ${closest.vb}</div></div></div>`);
   const slides = [
     `<div class="slide"><h2>Campeón</h2><div class="champ"><img src="${esc(cover(c.al, 1000))}" alt=""><div><div class="t">${esc(c.t)}</div><div class="a">${esc(c.a)}</div>
-      ${votersC.length ? `<div class="by">Lo votaron en grupos: ${votersC.map(p => pAv(p, 40) + esc(pName(p))).join(' ')}</div>` : ''}
+      ${votersC.length ? `<div class="by">${SP ? 'Lo votaron' : 'Lo votaron en grupos'}: ${votersC.map(p => pAv(p, 40) + esc(pName(p))).join(' ')}</div>` : ''}
       ${byC.length ? `<div class="by">Lo trajo: ${byC.map(p => pAv(p, 40) + esc(pName(p))).join(' ')}</div>` : ''}</div></div></div>`,
     `<div class="slide"><h2>Podio de canciones</h2><div class="podium">${podOrder.map(i => final.songs[i] ? podSong(final.songs[i], i) : '').join('')}</div>
       <div class="rest">${final.songs.slice(3, 10).map((s, i) => `<span><b>${i + 4}.</b> ${esc(song(s).t)} · ${esc(song(s).a)}</span>`).join('')}</div></div>`,
@@ -1077,7 +1196,7 @@ async function showEnd(final, S) {
       <div class="sys" style="color:var(--mute);margin-top:16px">Promedio de hasta dónde llegaron sus temas (artistas con 2 o más).</div></div>`,
     `<div class="slide"><h2>¿Quién tuvo más olfato?</h2><div class="olf">${pl.map(([pid, x]) => `<div class="orow">${pAv(pid, 56)}<div>${esc(pName(pid))}</div><div class="obar"><i data-w="${x.olfato || 0}"></i></div><div class="p">${x.olfato ?? '–'}%</div>
       <div class="x">${x.olfatoN} temas votados · su mejor: ${x.mejor ? esc(song(x.mejor).t) : '–'} · su peor: ${x.peor ? esc(song(x.peor).t) : '–'}</div></div>`).join('')}</div>
-      <div class="sys" style="color:var(--mute);margin-top:16px">Hasta dónde llegaron, en promedio, los temas que votó cada uno en la fase de grupos.</div></div>`,
+      <div class="sys" style="color:var(--mute);margin-top:16px">Hasta dónde llegaron, en promedio, los temas que votó cada uno ${SP ? 'en los duelos' : 'en la fase de grupos'}.</div></div>`,
     pla.length ? `<div class="slide"><h2>Los que trajeron</h2><div class="olf">${pla.map(([pid, x]) => `<div class="orow">${pAv(pid, 56)}<div>${esc(pName(pid))}</div><div class="obar"><i data-w="${x.aporte || 0}"></i></div><div class="p">${x.aporte ?? '–'}%</div>
       <div class="x">${x.aporteN} temas aportados</div></div>`).join('')}</div>
       <div class="sys" style="color:var(--mute);margin-top:16px">Qué tan lejos llegaron los temas que cargó cada uno antes de jugar.</div></div>` : '',
@@ -1098,6 +1217,20 @@ function goSlide(i) {
 }
 $('#ePrev').onclick = () => goSlide(slideI - 1);
 $('#eNext').onclick = () => goSlide(slideI + 1);
+// close a finished room: phones leave it and go back to the join screen; results stay saved
+let closeArm = 0;
+$('#eClose').onclick = async () => {
+  const b = $('#eClose');
+  if (Date.now() > closeArm) { closeArm = Date.now() + 3000; b.classList.add('arm'); b.textContent = '¿Seguro? Tocá de nuevo'; setTimeout(() => { if (Date.now() > closeArm) { b.classList.remove('arm'); b.textContent = 'Cerrar sala'; } }, 3100); return; }
+  closeArm = 0; b.disabled = true;
+  try {
+    await writeSt({ closed: true });
+    stopAudio(); subs.forEach(u => u()); subs.length = 0;
+    store.set('host-room', ''); $('#iCode').value = ''; code = null; SP = null;
+    show('home'); $('#homeMsg').textContent = '';
+  } finally { b.disabled = false; b.classList.remove('arm'); b.textContent = 'Cerrar sala'; }
+};
+addEventListener('resize', () => { if ($('#duel').classList.contains('on')) renderCrowd(); });
 
 /* ================= reactions, toasts, confetti ================= */
 let rxSave = 0;

@@ -435,8 +435,8 @@ import {
   db, R, ref, set, get, update, remove, push, onValue, onDisconnect, runTransaction, serverTimestamp,
   $, $$, esc, norm, store, myId, CODE_RX, GENRES, GENRE_COLOR, EMOJIS, cover, searchSongs, AVATARS, avatarSVG, avatarURL, sfx,
   watchUpdates, keepAwake
-} from './shared.js?v=261209202205';
-const BUILD = '261209202205'; // set by the publish script, together with version.txt and the import above
+} from './shared.js?v=261212014530';
+const BUILD = '261212014530'; // set by the publish script, together with version.txt and the import above
 
 /* ================= state ================= */
 const PID = myId();
@@ -468,6 +468,20 @@ const catReady = fetch('./catalog.json', { cache: 'no-cache' })
   .then(r => r.ok ? r.json() : []).catch(() => [])
   .then(a => { for (const s of (Array.isArray(a) ? a : [])) { if (!s || s.dz == null) continue; catBy.set(String(s.dz), s); const k = nameKey(s); if (!catByName.has(k)) catByName.set(k, s); } schedule(); });
 const inCat = s => s && (catBy.get(String(s.dz)) || catByName.get(nameKey(s))) || null;
+// artist special (e.g. Shakira): its own song list, matched by Deezer id or by title + overlapping artist
+const spBy = new Map(), spByT = new Map(); let spLoaded = null;
+function loadSp(id) {
+  if (!id || spLoaded === id) return; spLoaded = id;
+  fetch(`./esp-${id}.json`, { cache: 'no-cache' }).then(r => r.ok ? r.json() : []).catch(() => [])
+    .then(a => { spBy.clear(); spByT.clear(); for (const s of (Array.isArray(a) ? a : [])) { spBy.set(String(s.dz), s); spByT.set(nTit(s.t), s); } schedule(); });
+}
+const inSp = s => {
+  if (!s) return null;
+  const c = spBy.get(String(s.dz)); if (c) return c;
+  const t = spByT.get(nTit(s.t)); if (!t) return null;
+  const ta = norm(t.a), sa = norm(s.a); // norm drops spaces: "Shakira y Maluma" -> "shakiraymaluma"
+  return sa && (ta.includes(sa) || sa.includes(ta)) ? t : null;
+};
 const song = sid => {
   if (!sid) return null;
   return S.pool[sid] || (V(`subs/${PID}`) || {})[sid] || pend.find(p => 'd' + p.dz === sid) || catBy.get(String(sid).slice(1)) || null;
@@ -767,6 +781,8 @@ function startRoom() {
     const sg = s => s ? [s.ph, s.gi, s.gstep, s.duel && s.duel.k, s.duel && s.duel.step, !!s.pause].join('|') : '';
     if (prev !== undefined && sg(v) !== sg(prev)) buzz([30, 50, 30]);
     if (v && v.ph && v.ph !== 'lobby') ensurePool();
+    // the host closed a finished game: everybody goes back to the join screen
+    if (v && v.closed) setTimeout(() => lostRoom('La sala se cerró. ¡Gracias por jugar! 🎶', true), 0);
   });
   W('players', 'players', (v, prev) => { if (prev && prev[PID] && !(v && v[PID])) setTimeout(lostRoom, 0); });
   W('subs', `subs/${PID}`);
@@ -783,15 +799,18 @@ function leaveRoom() {
   for (const n of Object.keys(SUBS)) watch(n, null);
   inRoom = false; S.pool = {}; poolAt = 0;
 }
-function lostRoom() {
+function lostRoom(msg, fresh) {
   if (!inRoom) return;
   const c = CODE;
   onDisconnect(ref(db, `rooms/${c}/players/${PID}/on`)).cancel().catch(() => {});
+  if (fresh) set(ref(db, `rooms/${c}/players/${PID}/on`), false).catch(() => {});
   for (const n of Object.keys(SUBS)) watch(n, null);
   inRoom = false; CODE = null; S.pool = {}; poolAt = 0;
   store.set('room', null);
-  toast('La sala se cerró o te sacaron 😢');
-  showJoin(c);
+  toast(msg || 'La sala se cerró o te sacaron 😢');
+  // fresh = the game is over: empty code box, ready for the next room
+  if (fresh && urlCode === c) history.replaceState(null, '', location.pathname);
+  showJoin(fresh ? '' : c);
 }
 
 /* ================= render ================= */
@@ -837,11 +856,19 @@ function scrLoading() {
 
 /* ----- lobby ----- */
 function scrLobby() {
+  // artist special: the list is already there, players may add up to 3 songs that were left out (optional)
+  const st0 = ST(), sp = st0.sp || null, spName = st0.spName || '';
+  if (sp) loadSp(sp);
+  const MIN = sp ? 0 : 5, MAX = sp ? 3 : 10;
+  const found = r => sp ? inSp(r) : inCat(r);
   const el = mk(`<div class="body">
-    <h1 class="title sm">Tus temas</h1>
+    ${sp ? `<p class="kick">ESPECIAL ${esc(spName.toUpperCase())}</p><h1 class="title sm">¿Falta alguno?</h1>
+    <p class="lead">Ya están los temas más escuchados de ${esc(spName)}, todo en <b>deathmatch</b>. Si falta uno que no puede quedar afuera, sumá <b>hasta 3</b>. Es opcional.</p>
+    <p class="lead" style="font-size:14px;color:#b3ab98">Los que digan <b style="color:#5ee6a0">YA ESTÁ</b> ya están en la lista. Lo que sumes entra seguro.</p>`
+    : `<h1 class="title sm">Tus temas</h1>
     <p class="lead">Elegí entre <b>5 y 10</b> canciones para llevar a la competencia. ¡Que se note tu gusto!</p>
-    <p class="lead" style="font-size:14px;color:#b3ab98">Los que digan <b style="color:#5ee6a0">YA ESTÁ</b> ya están en la colección: sumá mejor los que falten. Si igual lo agregás, entra seguro a la partida.</p>
-    <div class="meter" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<i class="${i < 5 ? 'req' : ''}"></i>`).join('')}</div>
+    <p class="lead" style="font-size:14px;color:#b3ab98">Los que digan <b style="color:#5ee6a0">YA ESTÁ</b> ya están en la colección: sumá mejor los que falten. Si igual lo agregás, entra seguro a la partida.</p>`}
+    <div class="meter" aria-hidden="true">${Array.from({ length: MAX }, (_, i) => `<i class="${i < MIN ? 'req' : ''}"></i>`).join('')}</div>
     <p class="count" id="lcount" role="status"></p>
     <div id="lsearch">
       <div class="search"><span class="ico" aria-hidden="true">🔍</span><input id="lq" type="search" enterkeyhint="search" placeholder="Buscá tema o artista" aria-label="Buscar canción" autocomplete="off" autocorrect="off" spellcheck="false"><button class="x" id="lx" type="button" aria-label="Borrar búsqueda" hidden>✕</button></div>
@@ -865,18 +892,19 @@ function scrLobby() {
     const subs = V(`subs/${PID}`) || {};
     return [...pend.map(p => ({ ...p, sid: 'd' + p.dz, pend: true })).filter(p => !subs[p.sid]), ...Object.entries(subs).map(([sid, s]) => ({ ...s, sid }))];
   };
-  const rsid = r => { const c = inCat(r); return 'd' + (c ? c.dz : r.dz); };
+  const rsid = r => { const c = found(r); return 'd' + (c ? c.dz : r.dz); };
 
   async function addSong(r, btn) {
     const it = items();
-    if (it.length >= 10) { toast('Máximo 10 temas. Sacá alguno para sumar otro.'); return; }
-    const c = inCat(r);
+    if (it.length >= MAX) { toast(`Máximo ${MAX} temas. Sacá alguno para sumar otro.`); return; }
+    const c = found(r);
     const s = c ? { dz: c.dz, t: c.t || r.t || '', a: c.a || r.a || '', al: c.al || r.al || '', g: c.g } : { dz: r.dz, t: r.t || '', a: r.a || '', al: r.al || '' };
+    if (sp && !c) s.g = 'pop'; // specials have no genres: nothing to choose
     const sid = 'd' + s.dz;
     if (it.some(i => i.sid === sid)) return;
     buzz(14); sfx('vote');
     if (btn) burstFrom(btn, { n: 16, power: .35 });
-    if (c && GENRES[c.g]) { try { await set(R(CODE, `subs/${PID}/${sid}`), s); } catch (e) { toast('No pude guardar el tema'); } }
+    if (sp || (c && GENRES[c.g])) { try { await set(R(CODE, `subs/${PID}/${sid}`), s); } catch (e) { toast('No pude guardar el tema'); } }
     else { delete s.g; pend.unshift(s); savePend(); upd(); }
   }
   async function setGenre(sid, g) {
@@ -896,13 +924,13 @@ function scrLobby() {
   function drawResults() {
     if (!results.length) { $res.innerHTML = `<li class="empty">No encontré nada con eso 🤔 Probá con otro nombre.</li>`; return; }
     $res.innerHTML = results.map((r, i) => {
-      const c = inCat(r);
-      return `<li class="song" style="--i:${i}">${coverImg({ ...r, g: c && c.g }, 120)}<span class="meta"><b class="t">${esc(r.t)}</b><span class="a">${esc(r.a)}</span>${c ? `<span class="incat">✓ YA ESTÁ EN LA COLECCIÓN</span>` : ''}</span><button class="ib add" type="button" data-i="${i}" aria-label="Agregar ${esc(r.t)} de ${esc(r.a)}">+</button></li>`;
+      const c = found(r);
+      return `<li class="song" style="--i:${i}">${coverImg({ ...r, g: c && c.g }, 120)}<span class="meta"><b class="t">${esc(r.t)}</b><span class="a">${esc(r.a)}</span>${c ? `<span class="incat">✓ YA ESTÁ EN ${sp ? 'LA LISTA' : 'LA COLECCIÓN'}</span>` : ''}</span><button class="ib add" type="button" data-i="${i}" aria-label="Agregar ${esc(r.t)} de ${esc(r.a)}">+</button></li>`;
     }).join('');
     syncResults();
   }
   function syncResults() {
-    const it = items(), full = it.length >= 10, got = new Set(it.map(i => i.sid));
+    const it = items(), full = it.length >= MAX, got = new Set(it.map(i => i.sid));
     $$('.add', $res).forEach(b => {
       const r = results[+b.dataset.i]; if (!r) return;
       const added = got.has(rsid(r));
@@ -936,11 +964,12 @@ function scrLobby() {
   qq(el, '#ledit').addEventListener('click', () => { update(R(CODE, `players/${PID}`), { ready: false }).catch(() => {}); buzz(8); });
 
   function liHTML(i, ready) {
-    const c = inCat(i) && GENRES[(inCat(i) || {}).g] ? inCat(i) : null;
+    const c = sp ? found(i) : inCat(i) && GENRES[(inCat(i) || {}).g] ? inCat(i) : null;
     let extra = '';
-    if (c) extra = `<span class="incat">✓ YA ESTÁ EN LA COLECCIÓN · ${esc(GENRES[c.g])}</span>`;
+    if (c) extra = sp ? `<span class="incat">✓ YA ESTABA EN LA LISTA</span>` : `<span class="incat">✓ YA ESTÁ EN LA COLECCIÓN · ${esc(GENRES[c.g])}</span>`;
+    else if (sp) extra = `<span class="incat">+ SE SUMA A LA PARTIDA</span>`;
     let chips = '';
-    if (!c) {
+    if (!c && !sp) {
       if (i.g && GENRES[i.g] && expanded !== i.sid) extra = `<button class="chip mini" type="button" aria-pressed="true" data-chg="${i.sid}" style="--acc:${gcol(i.g)}" ${ready ? 'disabled' : ''} aria-label="Género: ${esc(GENRES[i.g])}${ready ? '' : '. Tocá para cambiar'}">${esc(GENRES[i.g])}${ready ? '' : ' ✎'}</button>`;
       else chips = `<div class="chips" role="group" aria-label="Género de ${esc(i.t)}">${i.pend ? '<span class="need">¿De qué género es? Elegí uno 👇</span>' : ''}${Object.entries(GENRES).map(([g, n]) => `<button class="chip" type="button" data-g="${g}" data-sid="${i.sid}" style="--acc:${GENRE_COLOR[g]}" aria-pressed="${i.g === g}" ${ready ? 'disabled' : ''}>${esc(n)}</button>`).join('')}</div>`;
     }
@@ -950,19 +979,20 @@ function scrLobby() {
     const me = ME() || {}, ready = !!me.ready, it = items(), n = it.length, np = it.filter(i => i.pend).length;
     qq(el, '#lsearch').hidden = ready; qq(el, '#lready').hidden = !ready; qq(el, '#lfoot').hidden = ready;
     $$('.meter i', el).forEach((m, i) => m.classList.toggle('on', i < n));
-    qq(el, '#lnum').textContent = `${n}/10`;
+    qq(el, '#lnum').textContent = `${n}/${MAX}`;
     let txt, ok = false;
-    if (n === 0) txt = 'Agregá al menos 5 temas';
+    if (sp) { txt = n ? (n >= MAX ? `¡Listo! ${n}/${MAX}` : `${n}/${MAX} · podés sumar ${MAX - n} más`) : 'No hace falta sumar nada: tocá Listo'; ok = true; }
+    else if (n === 0) txt = 'Agregá al menos 5 temas';
     else if (n < 5) txt = `Llevás ${n}. ${5 - n === 1 ? 'Te falta 1' : `Te faltan ${5 - n}`} para estar listo`;
     else if (np) txt = `Elegí el género de ${np} ${plural(np, 'tema')}`;
     else if (n >= 10) { txt = '¡Lista completa! 10/10'; ok = true; }
     else { txt = `¡Bien! ${n}/10 · podés sumar hasta 10`; ok = true; }
-    $cnt.textContent = ready ? `${n} temas en la competencia` : txt; $cnt.classList.toggle('ok', ok || ready);
-    $go.disabled = !(n >= 5 && np === 0 && n <= 10);
-    $go.textContent = n < 5 ? `Faltan ${5 - n}` : np ? 'Falta elegir género' : '¡Listo! 🎤';
-    if (lastN >= 0 && n !== lastN && n === 5 && !np) buzz([10, 30, 10]);
+    $cnt.textContent = ready ? (sp ? (n ? `Sumaste ${n} ${plural(n, 'tema')}` : 'Vas con la lista como está') : `${n} temas en la competencia`) : txt; $cnt.classList.toggle('ok', ok || ready);
+    $go.disabled = !(n >= MIN && np === 0 && n <= MAX);
+    $go.textContent = n < MIN ? `Faltan ${MIN - n}` : np ? 'Falta elegir género' : '¡Listo! 🎤';
+    if (lastN >= 0 && n !== lastN && n === MIN && !np && MIN) buzz([10, 30, 10]);
     lastN = n;
-    const sig = JSON.stringify(it) + ready + expanded + catBy.size;
+    const sig = JSON.stringify(it) + ready + expanded + catBy.size + spBy.size;
     if (sig !== listSig) {
       listSig = sig;
       $list.innerHTML = it.length ? it.map(i => liHTML(i, ready)).join('') : `<li class="empty">Todavía no agregaste temas. Buscá arriba 👆</li>`;
@@ -1298,6 +1328,7 @@ function scrDuel(k, step) {
 function scrEnd() {
   const el = mk(`<div class="body"><div data-main style="display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center"></div></div>`);
   let sig = '';
+  el.addEventListener('click', e => { if (e.target.closest('[data-leave]')) { buzz(10); lostRoom('Saliste de la sala. ¡Hasta la próxima! 👋', true); } });
   return {
     el, update() {
       const f = V('final'), $m = qq(el, '[data-main]'), myp = f && (f.players || {})[PID] || {};
@@ -1328,7 +1359,8 @@ function scrEnd() {
         ${best ? `<div class="mp"><h3>🏅 TU MEJOR TEMA</h3><div class="song" style="--acc:${gcol(best.g)}">${coverImg(best, 120)}${meta(best)}<span></span></div></div>` : ''}
         ${worst ? `<div class="mp"><h3>🥀 TU PEOR TEMA</h3><div class="song" style="--acc:${gcol(worst.g)}">${coverImg(worst, 120)}${meta(worst)}<span></span></div></div>` : ''}
         ${toArr(f.songs).length ? `<div class="mp"><h3>🔥 TOP ${Math.min(10, toArr(f.songs).length)}</h3><ol class="list top10">${toArr(f.songs).slice(0, 10).map((sid, i) => { const so = song(sid); return `<li class="song ${mine.has(sid) ? 'mine' : ''}" style="--i:${i};--acc:${gcol(so && so.g)}"><span class="num">${i + 1}</span>${coverImg(so, 120)}<span class="meta"><b class="t">${esc(so ? so.t : '…')}${mine.has(sid) ? '<span class="tag">TUYO</span>' : ''}</b><span class="a">${esc(so ? so.a : '')}</span></span></li>`; }).join('')}</ol></div>` : ''}
-        <p class="fine" style="margin:18px 0 10px">¡Gracias por jugar! 🎶</p>`;
+        <p class="fine" style="margin:18px 0 10px">¡Gracias por jugar! 🎶</p>
+        <button class="btn ghost" type="button" data-leave style="width:100%;margin-bottom:12px">Salir de la sala</button>`;
       if (ol != null) countUp(qq($m, '[data-c=ol]'), ol, '%');
       if (ap != null) countUp(qq($m, '[data-c=ap]'), ap, '%');
       const me = ME() || {};
@@ -1531,7 +1563,11 @@ async function boot() {
   if (code && CODE_RX.test(code)) {
     try {
       const p = (await get(ref(db, `rooms/${code}/players/${PID}`))).val();
-      if (p && p.name != null) { await enter(code); return; }
+      // the last room is over or closed: don't drop back into it unless its own link was opened
+      const st = urlCode ? null : (await get(ref(db, `rooms/${code}/st`))).val();
+      const over = !urlCode && (!st || st.closed || st.ph === 'end');
+      if (over) store.set('room', null);
+      else if (p && p.name != null) { await enter(code); return; }
     } catch (e) { console.warn(e); }
   }
   showJoin(urlCode || '');
