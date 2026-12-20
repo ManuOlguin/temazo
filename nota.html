@@ -35,19 +35,23 @@ button{font:inherit;letter-spacing:inherit;cursor:pointer;color:inherit}
 .sw.on{background:var(--gold)}.sw.on::after{left:16px}
 
 /* home */
-.brand{margin:clamp(30px,7vh,90px) 0 0;display:flex;flex-direction:column;align-items:center;line-height:1}
-.bz{font-family:"Rubik Mono One",var(--disp);font-size:clamp(70px,10vw,170px);color:#fff;text-shadow:0 0 6px #fff,0 0 22px var(--neon),0 0 50px var(--neon),0 0 110px #2f6bff;animation:neon 6s infinite}
+.brand{margin:clamp(20px,4vh,70px) 0 0;display:flex;flex-direction:column;align-items:center;line-height:1}
+.bz{font-family:"Rubik Mono One",var(--disp);font-size:clamp(60px,min(8vw,15vh),150px);color:#fff;text-shadow:0 0 6px #fff,0 0 22px var(--neon),0 0 50px var(--neon),0 0 110px #2f6bff;animation:neon 6s infinite}
 .bt{font-family:var(--disp);font-weight:800;font-size:clamp(14px,1.6vw,26px);letter-spacing:.3em;padding-left:.3em;margin-top:.6em;color:var(--gold)}
 @keyframes neon{0%,17%,21%,60%,63%,100%{opacity:1}19%,61.5%{opacity:.5}}
 @media (prefers-reduced-motion:reduce){.bz{animation:none}}
 .sub{font-size:24px;color:var(--line);opacity:.85;margin:14px 0 22px;text-align:center}
-.lists{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;width:min(1180px,94vw);overflow:auto;padding:6px;max-height:calc(100vh - 380px)}
+.lists{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;width:min(1180px,94vw);overflow:auto;padding:6px;max-height:calc(100vh - 400px);min-height:170px}
 .lcard{border:2px solid #2c4650;border-radius:16px;background:linear-gradient(180deg,rgba(47,214,255,.10),rgba(0,0,0,.55));padding:16px 18px;text-align:left;display:flex;flex-direction:column;gap:4px;color:var(--ink);animation:popin .5s both;position:relative}
 .lcard:hover{border-color:var(--neon);transform:translateY(-2px)}
 .lcard b{font-family:var(--disp);font-weight:800;font-size:22px;letter-spacing:0;color:#fff;line-height:1.1}
 .lcard span{font-size:15px;color:#bcd3da}
 .lcard small{font-size:17px;color:var(--gold)}
-.lcard .used{position:absolute;top:10px;right:12px;font-size:14px;color:var(--mute);border:1px solid #3a362e;border-radius:99px;padding:1px 8px}
+.lcard .used{align-self:flex-start;margin-bottom:2px;font-size:14px;color:var(--mute);border:1px solid #3a362e;border-radius:99px;padding:1px 8px}
+.where{display:flex;gap:12px;margin:0 0 18px}
+.where button{border:2px solid #2c4650;border-radius:14px;background:rgba(0,0,0,.5);color:#bcd3da;padding:10px 20px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:20px;min-width:250px}
+.where button small{font-size:14px;color:var(--mute)}
+.where button.on{border-color:var(--neon);color:#fff;background:linear-gradient(180deg,rgba(47,214,255,.18),rgba(0,0,0,.55));box-shadow:0 0 18px rgba(47,214,255,.25)}
 .resume{display:flex;gap:8px;margin-top:18px;width:min(380px,90vw)}
 .resume input{flex:1;font:inherit;font-size:26px;letter-spacing:.3em;text-transform:uppercase;text-align:center;background:#0c0c0c;color:var(--gold);border:2px solid #555;border-radius:10px;min-height:48px}
 #homeMsg{min-height:20px;color:#ff8a8a;font-size:15px;text-align:center;margin-top:8px}
@@ -153,6 +157,10 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:45}
 <section class="screen on" id="home">
   <h1 class="brand" aria-label="En una nota"><span class="bz">EN UNA NOTA</span><span class="bt">TEMAZO · ADIVINÁ EL TEMA</span></h1>
   <div class="sub" id="homeSub">Elegí una lista. Suena el principio del tema y el primero que lo sabe, aprieta.</div>
+  <div class="where" id="where" role="group" aria-label="Dónde juegan">
+    <button type="button" data-w="room">📺 Todos juntos<small>La música suena en esta pantalla</small></button>
+    <button type="button" data-w="phone">🎧 Cada uno en su celu<small>Por Discord: la música suena en los celus</small></button>
+  </div>
   <div class="lists" id="lists"><div class="sys" style="color:var(--mute)">Cargando listas…</div></div>
   <div class="resume"><input id="iCode" maxlength="6" placeholder="CÓDIGO" aria-label="Código de sala para retomar"><button class="btn" id="bResume">Retomar</button></div>
   <div class="sys" id="homeMsg"></div>
@@ -168,7 +176,7 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:45}
   </div>
   <div class="lobbyR">
     <h2 id="lTitle"></h2>
-    <div class="rules sys">La música suena <b>en cada celu</b>, no en esta pantalla (así nadie escucha antes por el stream). Suena el principio del tema: el primero que lo sabe toca <b>¡LA SÉ!</b> y tiene <b>20 segundos</b> para buscarlo y elegirlo. Si acierta, <b>+1</b>. Si erra o no llega, <b>−1</b> y no puede volver a intentar ese tema. Si nadie más apretó, vuelve a sonar desde el principio para los que quedan. A los 15 segundos de tema sin que nadie apriete, se pierde. Gana el que apretó primero según su propio audio.</div>
+    <div class="rules sys" id="rules"></div>
     <div class="plist" id="plist"></div>
     <div class="lobbyfoot"><div id="lobbyInfo"></div><button class="btn pri" id="bStart" disabled>Arrancar</button></div>
   </div>
@@ -201,19 +209,21 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:45}
 import {
   db, ref, R, set, get, update, remove, onValue, serverTimestamp,
   $, $$, esc, norm, shuffle, store, newCode, CODE_RX, cover, avatarSVG, sfx, watchUpdates, keepAwake
-} from './shared.js?v=261220042739';
-const BUILD = '261220042739'; // set by the publish script, together with version.txt and the import above
+} from './shared.js?v=261220051323';
+const BUILD = '261220051323'; // set by the publish script, together with version.txt and the import above
 watchUpdates(BUILD);
 keepAwake();
 
 /* ================= rules ================= */
 const LIMIT = 15;        // seconds of song per run; nobody buzzing by then loses the song
-const TURN = 20;         // seconds to find and pick the answer
+const TURN = 10;         // seconds to find and pick the answer
 const LEAD = 1600;       // ms between telling the phones to play and the shared start
 const GRACE = 700;       // ms to collect buzzes that were pressed at about the same time
 const AUTO_NEXT = 8000;  // ms on the reveal before the next song (when "Pasar solo" is on)
 
 /* ================= state ================= */
+let WHERE = 'phone';     // 'phone': each phone plays the song (remote, over Discord) · 'room': this screen plays it (everyone together)
+let pickWhere = store.get('nota-where', 'phone');
 let code = null, ST = {}, P = {}, SC = {}, LIST = null, ORDER = [], OFF = 0, auto = store.get('nota-auto', true);
 const subs = []; let songSubs = [];
 const T = {};            // timers by name
@@ -235,6 +245,53 @@ function show(id) {
 function setAuto(v) { auto = v; store.set('nota-auto', v); $('#auto .sw').classList.toggle('on', v); $('#auto').setAttribute('aria-pressed', v); }
 setAuto(auto);
 $('#auto').onclick = () => { setAuto(!auto); if (auto && ST.step === 'reveal') T.next = setTimeout(nextSong, AUTO_NEXT); else clearT('next'); };
+
+/* ================= where the music plays ================= */
+function setWhere(w) { pickWhere = w; store.set('nota-where', w); $$('#where button').forEach(b => b.classList.toggle('on', b.dataset.w === w)); }
+setWhere(pickWhere);
+$('#where').onclick = e => { const b = e.target.closest('button'); if (b) setWhere(b.dataset.w); };
+
+/* ================= sound on this screen (only when everyone plays together) ================= */
+let hActx = null, hCur = null, hTok = 0;
+const hClips = new Map();
+const hAC = () => hActx || (hActx = new (window.AudioContext || window.webkitAudioContext)());
+const hUnlock = () => { if (WHERE === 'room' || pickWhere === 'room') { try { hAC().resume(); } catch {} } };
+addEventListener('pointerdown', hUnlock, true); addEventListener('keydown', hUnlock, true);
+function hClip(cid) {
+  if (!cid) return Promise.reject(new Error('sin tema'));
+  if (!hClips.has(cid)) {
+    const p = get(ref(db, `clips/${cid}`)).then(x => {
+      const b64 = x.val(); if (!b64) throw new Error('falta el audio');
+      const bin = atob(b64), u = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+      return new Promise((ok, bad) => hAC().decodeAudioData(u.buffer, ok, bad));
+    });
+    p.catch(() => hClips.delete(cid));
+    hClips.set(cid, p);
+    while (hClips.size > 4) hClips.delete(hClips.keys().next().value);
+  }
+  return hClips.get(cid);
+}
+function hStop() {
+  hTok++; if (!hCur) return;
+  const c = hCur; hCur = null;
+  try { const t = hActx.currentTime; c.g.gain.setTargetAtTime(0, t, .03); c.s.stop(t + .15); } catch {}
+}
+// play the clip from its start at server time `at`, for `len` seconds
+async function hPlay(cid, at, len) {
+  hStop(); const tok = hTok;
+  let buf; try { buf = await hClip(cid); } catch { return; }
+  if (tok !== hTok) return;
+  const a = hAC(); try { await a.resume(); } catch {}
+  if (tok !== hTok) return;
+  const lag = (at - now()) / 1000, skip = Math.max(0, -lag);
+  if (skip >= len - .2) return;
+  const when = a.currentTime + Math.max(0, lag), src = a.createBufferSource(), g = a.createGain();
+  src.buffer = buf; src.connect(g); g.connect(a.destination);
+  g.gain.setValueAtTime(1, when); g.gain.setValueAtTime(1, when + (len - skip) - .4); g.gain.linearRampToValueAtTime(0, when + (len - skip));
+  src.start(when, skip, len - skip);
+  hCur = { s: src, g };
+}
 
 /* ================= answer check ================= */
 // right = same Deezer track, or same title (without "(...)" / " - ...") by an overlapping artist
@@ -267,8 +324,9 @@ $('#lists').onclick = async e => {
     const L = (await get(ref(db, `nl/${id}`))).val();
     if (!L || !L.songs) throw new Error('lista vacía');
     const order = shuffle(Object.keys(toArr(L.songs)).map(Number));
-    const info = { created: serverTimestamp(), title: 'En una nota', mode: 'nota', list: id, order };
-    const st = { ph: 'lobby', mode: 'nota', listName: L.name };
+    const info = { created: serverTimestamp(), title: 'En una nota', mode: 'nota', list: id, order, where: pickWhere };
+    const st = { ph: 'lobby', mode: 'nota', where: pickWhere, listName: L.name };
+    if (pickWhere === 'room') hUnlock();
     let c = again;
     if (c) await update(R(c), { info, st, sc: null, hist: null, ld: null, bz: null, an: null });
     else {
@@ -301,6 +359,8 @@ async function enterRoom(c) {
   if (LIST) LIST.songs = toArr(LIST.songs);
   ORDER = toArr(info.order);
   ST = snap.st || { ph: 'lobby' }; SC = snap.sc || {}; P = snap.players || {};
+  WHERE = (ST.where || info.where) === 'room' ? 'room' : 'phone';
+  if (WHERE === 'room') hUnlock();
   let first = true;
   subs.push(onValue(R(c, 'players'), s => {
     const old = P; P = s.val() || {};
@@ -324,16 +384,21 @@ function showLobby() {
   const u = joinURL(); $('#url').textContent = u.replace(/^https?:\/\//, '');
   try { const q = qrcode(0, 'M'); q.addData(u); q.make(); $('#qr').innerHTML = q.createSvgTag({ cellSize: 6, margin: 1, scalable: true }); } catch { $('#qr').textContent = ''; }
   $('#lTitle').textContent = 'En una nota · ' + (LIST ? LIST.name : '');
+  const common = `el primero que lo sabe toca <b>¡LA SÉ!</b> en su celu y tiene <b>${TURN} segundos</b> para buscarlo y elegirlo. Si acierta, <b>+1</b>. Si erra o no llega, <b>−1</b> y no puede volver a intentar ese tema. Si nadie más apretó, vuelve a sonar desde el principio para los que quedan. A los ${LIMIT} segundos de tema sin que nadie apriete, se pierde.`;
+  $('#rules').innerHTML = WHERE === 'room'
+    ? `La música suena <b>en esta pantalla</b>: subí el volumen. Suena el principio del tema: ${common}`
+    : `La música suena <b>en cada celu</b>, no en esta pantalla (así nadie escucha antes por el stream). Suena el principio del tema: ${common} Gana el que apretó primero según su propio audio.`;
   renderLobby();
 }
 function renderLobby() {
   const ids = Object.keys(P).filter(k => P[k].name != null).sort((a, b) => (P[a].at || 0) - (P[b].at || 0));
   const have = new Set($$('#plist .pcard').map(e => e.dataset.p));
-  $('#plist').innerHTML = ids.map(id => { const p = P[id], ok = p.snd;
-    return `<div class="pcard ${ok ? 'ready' : ''} ${p.on ? '' : 'off'}" data-p="${id}" style="${have.has(id) ? 'animation:none' : ''}">${avatarSVG(p.av, 100)}<div class="nm">${esc(p.name)}</div><div class="ct">${ok ? '🔊 Sonido listo' : '🔇 Falta activar el sonido'}</div></div>`; }).join('')
+  const room = WHERE === 'room';
+  $('#plist').innerHTML = ids.map(id => { const p = P[id], ok = room ? p.on : p.snd;
+    return `<div class="pcard ${ok ? 'ready' : ''} ${p.on ? '' : 'off'}" data-p="${id}" style="${have.has(id) ? 'animation:none' : ''}">${avatarSVG(p.av, 100)}<div class="nm">${esc(p.name)}</div><div class="ct">${room ? (p.on ? '✓ Listo' : 'desconectado') : ok ? '🔊 Sonido listo' : '🔇 Falta activar el sonido'}</div></div>`; }).join('')
     || '<div class="sys" style="color:var(--mute);font-size:18px">Todavía no entró nadie…</div>';
   const n = ids.length, s = ids.filter(id => P[id].snd).length;
-  $('#lobbyInfo').innerHTML = `<b>${n}</b> jugador${n === 1 ? '' : 'es'} · <b>${s}</b> con sonido · <b>${LIST ? LIST.songs.length : 0}</b> temas`;
+  $('#lobbyInfo').innerHTML = `<b>${n}</b> jugador${n === 1 ? '' : 'es'}${room ? '' : ` · <b>${s}</b> con sonido`} · <b>${LIST ? LIST.songs.length : 0}</b> temas`;
   $('#bStart').disabled = !n;
 }
 $('#bStart').onclick = async () => {
@@ -346,20 +411,26 @@ $('#bStart').onclick = async () => {
 
 /* ================= one song ================= */
 let BZ = {}, AN = {}, LD = {}, firstBuzzAt = 0;
-function stopSong() { clearT(); songSubs.forEach(u => u()); songSubs = []; }
+function stopSong() { clearT(); hStop(); songSubs.forEach(u => u()); songSubs = []; }
 async function loadSong(i) {
   stopSong();
   BZ = {}; AN = {}; LD = {}; firstBuzzAt = 0;
   const s = song(i), nx = song(i + 1);
   if (!s) return finish();
   await writeSt({ ph: 'play', i, n: ORDER.length, clip: s.c, nclip: nx ? nx.c : null, step: 'load', run: 0, at: null, q: null, qi: null, turn: null, out: null, last: null, res: null, pause: null });
-  songSubs.push(onValue(R(code, `ld/${i}`), x => { LD = x.val() || {}; checkLoaded(); renderBoard(); }));
   songSubs.push(onValue(R(code, `an/${i}`), x => { AN = x.val() || {}; onAnswer(); }));
-  T.load = setTimeout(() => { if (ST.step === 'load') startRun(0); }, 9000); // slow phones join late
   renderPlay();
+  if (WHERE === 'room') { // this screen plays it: start once it's loaded here
+    try { await Promise.race([hClip(s.c), new Promise((ok, bad) => setTimeout(() => bad(new Error('lento')), 9000))]); } catch {}
+    if (nx) hClip(nx.c).catch(() => {});
+    if (ST.i === i && ST.step === 'load') startRun(0);
+    return;
+  }
+  songSubs.push(onValue(R(code, `ld/${i}`), x => { LD = x.val() || {}; checkLoaded(); renderBoard(); }));
+  T.load = setTimeout(() => { if (ST.step === 'load') startRun(0); }, 9000); // slow phones join late
 }
 function checkLoaded() {
-  if (ST.step !== 'load') return;
+  if (ST.step !== 'load' || WHERE === 'room') return;
   const on = online();
   if (on.length && on.every(p => LD[p])) startRun(0);
 }
@@ -368,6 +439,7 @@ async function startRun(r) {
   const at = now() + LEAD;
   firstBuzzAt = 0;
   await writeSt({ step: 'play', run: r, at, q: null, qi: null, turn: null });
+  if (WHERE === 'room') hPlay(ST.clip, at, LIMIT);
   songSubs.push(onValue(R(code, `bz/${ST.i}/${r}`), x => { BZ = x.val() || {}; onBuzz(r); }));
   // nobody buzzed during the whole run (a little grace for buzzes still in flight)
   T.run = setTimeout(() => { if (ST.step === 'play' && ST.run === r && !Object.keys(BZ).length) lostSong(); }, at + LIMIT * 1000 + 1500 - now());
@@ -378,7 +450,7 @@ function onBuzz(r) {
   const ids = Object.keys(BZ).filter(p => !(ST.out || {})[p]);
   if (!ids.length) return;
   if (ST.step === 'play' && !firstBuzzAt) {
-    firstBuzzAt = Date.now(); sfx('veto');
+    firstBuzzAt = Date.now(); hStop(); sfx('veto');
     // stop the song on every phone right away, then wait a moment for near-simultaneous buzzes
     writeSt({ step: 'stop' });
     T.grace = setTimeout(() => {
@@ -437,6 +509,7 @@ async function reveal(w, pos) {
   await writeSt({ step: 'reveal', turn: null, res: { w, dz: s.dz, t: s.t, a: s.a, al: s.al || '' } });
   await update(R(code, `hist/${ST.i}`), { w, pos: pos ?? null, sid: ORDER[ST.i] });
   if (w) { sfx('win'); burst(120); } else sfx('reveal');
+  if (WHERE === 'room') hPlay(s.c, now() + 900, 20); // the whole clip, now that everyone knows it
   renderPlay();
   if (auto) T.next = setTimeout(nextSong, AUTO_NEXT);
 }
@@ -477,7 +550,7 @@ function renderPlay() {
   const c = $('#pCenter'), q = toArr(ST.q), qi = ST.qi || 0;
   const missHTML = ST.last && st === 'miss' ? `<div class="miss">${pAv(ST.last.p, 30)} <b>${esc(pName(ST.last.p))}</b> ${ST.last.to ? 'no llegó a tiempo' : `dijo «${esc(ST.last.t)}» · ${esc(ST.last.a)}`} · −1</div>` : '';
   const disc = (txt, small = '') => `${missHTML}<div class="disc" id="disc"><div class="ring" id="ring"></div></div><div class="sec" id="sec"></div><div class="status">${txt}${small ? `<small>${small}</small>` : ''}</div>`;
-  if (st === 'load') c.innerHTML = disc('Preparando el tema…', 'Cargando en los celus');
+  if (st === 'load') c.innerHTML = disc('Preparando el tema…', WHERE === 'room' ? '' : 'Cargando en los celus');
   else if (st === 'play') { const outN = Object.keys(ST.out || {}).length;
     c.innerHTML = disc((ST.run || 0) ? 'Otra vez desde el principio' : '¡Escuchen!', outN ? `Juegan los que no erraron (${online().filter(p => !(ST.out || {})[p]).length})` : 'El que lo sabe, aprieta ¡LA SÉ!'); runClock(); }
   else if (st === 'stop') c.innerHTML = disc('¡Alguien apretó!');
@@ -500,7 +573,7 @@ function renderBoard() {
   const out = ST.out || {}, turn = ST.turn && ST.turn.p;
   $('#board').innerHTML = `<h3>Puntos</h3>` + ids.map(id => {
     const p = P[id], s = SC[id] || 0;
-    const note = !p.on ? 'desconectado' : out[id] ? 'erró este tema' : ST.step === 'load' && !LD[id] ? 'cargando…' : !p.snd ? 'sin sonido' : '';
+    const note = !p.on ? 'desconectado' : out[id] ? 'erró este tema' : WHERE === 'room' ? '' : ST.step === 'load' && !LD[id] ? 'cargando…' : !p.snd ? 'sin sonido' : '';
     return `<div class="brow ${out[id] ? 'out' : ''} ${id === turn ? 'now' : ''} ${p.on ? '' : 'off'}">${pAv(id, 44)}<div class="nm">${esc(p.name)}${note ? `<small>${note}</small>` : ''}</div><div class="pt ${s < 0 ? 'neg' : ''}">${s}</div></div>`;
   }).join('');
 }

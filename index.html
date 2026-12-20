@@ -467,8 +467,8 @@ import {
   db, R, ref, set, get, update, remove, push, onValue, onDisconnect, runTransaction, serverTimestamp,
   $, $$, esc, norm, store, myId, CODE_RX, GENRES, GENRE_COLOR, EMOJIS, cover, searchSongs, AVATARS, avatarSVG, avatarURL, sfx,
   watchUpdates, keepAwake
-} from './shared.js?v=261220042739';
-const BUILD = '261220042739'; // set by the publish script, together with version.txt and the import above
+} from './shared.js?v=261220051323';
+const BUILD = '261220051323'; // set by the publish script, together with version.txt and the import above
 
 /* ================= state ================= */
 const PID = myId();
@@ -1408,11 +1408,13 @@ function scrEnd() {
 // The song plays on every phone (not through the host screen or a stream). The host sets a shared start time
 // (st.at, Firebase server ms); each phone schedules the clip with Web Audio and, on ¡LA SÉ!, reports how many
 // seconds of its own audio it had heard. Lowest wins: fair even if a phone started a bit late.
+// In-person rooms (st.where === 'room') the big screen plays the song and phones are only the buzzer, timed by the shared clock.
 const N_LIMIT = 15;
 let nOff = 0, nActx = null, nCur = null, nKey = '', nLoaded = '', nSnd = null;
 const nClips = new Map();
 onValue(ref(db, '.info/serverTimeOffset'), s => { nOff = s.val() || 0; });
 const nNow = () => Date.now() + nOff;
+const nRoom = () => ST().where === 'room';
 function nAC() {
   if (!nActx) {
     const C = window.AudioContext || window.webkitAudioContext; nActx = new C();
@@ -1422,7 +1424,7 @@ function nAC() {
 }
 const nRunning = () => !!nActx && nActx.state === 'running';
 function nSyncSnd() { // the host screen shows who still has to turn the sound on
-  if (!inRoom || !CODE || ST().mode !== 'nota') return;
+  if (!inRoom || !CODE || ST().mode !== 'nota' || nRoom()) return;
   const on = nRunning(); if (nSnd === on) return; nSnd = on;
   update(R(CODE, `players/${PID}`), { snd: on }).catch(() => {});
 }
@@ -1474,7 +1476,7 @@ function nPos(st) {
   return Math.max(0, (nNow() - st.at) / 1000); // no sound on this phone: by the shared clock
 }
 function nDrive(st, ph) {
-  if (ph !== 'play') { nKey = ''; nStop(); return; }
+  if (ph !== 'play' || st.where === 'room') { nKey = ''; nStop(); return; }
   if (st.clip && nLoaded !== `${st.i}`) {
     const i = st.i;
     nClip(st.clip).then(() => {
@@ -1499,7 +1501,7 @@ function renderNota(st, ph) {
   hdr(true); padOn(false);
   document.body.style.setProperty('--acc', '#2fd6ff');
   nSyncSnd(); nDrive(st, ph);
-  nSndGate(ph !== 'end' && !nRunning());
+  nSndGate(ph !== 'end' && st.where !== 'room' && !nRunning());
   if (ph === 'lobby') return show('n-lobby', scrNLobby);
   if (ph === 'end') return show('n-end', scrNEnd);
   if (st.step === 'turn' && st.turn && st.turn.p === PID) return show(`n-ans:${st.i}:${st.run}:${st.qi}`, scrNAnswer);
@@ -1520,9 +1522,9 @@ function nSndGate(on) {
 function scrNLobby() {
   const el = mk(`<div class="center">
     <p class="kick">EN UNA NOTA</p><h1 class="title sm" id="nlt"></h1>
-    <p class="lead">Va a sonar el principio de cada tema <b>en tu celu</b>. Si lo sabés, tocá <b>¡LA SÉ!</b> y tenés <b>20 segundos</b> para buscarlo y elegirlo.</p>
+    <p class="lead" id="nwhere"></p>
     <p class="lead">Bien: <b>+1</b>. Mal o sin respuesta: <b>−1</b> y quedás afuera de ese tema. Si no apretás, no perdés nada.</p>
-    <p class="lead" style="font-size:13.5px;color:#9fb8c0">Subí el volumen. Con auriculares Bluetooth se escucha un poco más tarde: mejor parlante o cable.</p>
+    <p class="lead" id="nvol" style="font-size:13.5px;color:#9fb8c0">Subí el volumen. Con auriculares Bluetooth se escucha un poco más tarde: mejor parlante o cable.</p>
     <div class="readybox" id="nok"><h2>🔊 Sonido listo</h2><button class="btn ghost" id="ntest" type="button">Probar sonido</button></div>
     <h2 class="lbl" style="width:100%">En la sala <small id="nnp"></small></h2>
     <div id="nppl" class="ppl"></div>
@@ -1531,13 +1533,18 @@ function scrNLobby() {
   qq(el, '#ntest').addEventListener('click', async () => { await nUnlock(); sfx('win'); buzz(20); });
   let sig = '';
   function upd() {
+    const room = nRoom();
     qq(el, '#nlt').textContent = ST().listName || '';
-    qq(el, '#nok').hidden = !nRunning();
+    qq(el, '#nwhere').innerHTML = room
+      ? 'Va a sonar el principio de cada tema <b>en la pantalla grande</b>. Si lo sabés, tocá <b>¡LA SÉ!</b> en tu celu y tenés <b>10 segundos</b> para buscarlo y elegirlo.'
+      : 'Va a sonar el principio de cada tema <b>en tu celu</b>. Si lo sabés, tocá <b>¡LA SÉ!</b> y tenés <b>10 segundos</b> para buscarlo y elegirlo.';
+    qq(el, '#nvol').hidden = room;
+    qq(el, '#nok').hidden = room || !nRunning();
     const ps = Object.entries(V('players') || {}).filter(([, p]) => p && p.name != null).sort((a, b) => (a[1].at || 0) - (b[1].at || 0));
-    const s = JSON.stringify(ps.map(([k, p]) => [k, p.name, p.av, !!p.on, !!p.snd]));
+    const s = JSON.stringify([room, ps.map(([k, p]) => [k, p.name, p.av, !!p.on, !!p.snd])]);
     if (s === sig) return; sig = s;
-    qq(el, '#nppl').innerHTML = ps.map(([k, p]) => `<div class="pp ${p.on ? '' : 'off'} ${p.snd ? 'rdy' : ''} ${k === PID ? 'me' : ''}">${avatarSVG(p.av || 0, 52)}<span>${esc(p.name)}</span></div>`).join('');
-    qq(el, '#nnp').textContent = `${ps.filter(([, p]) => p.snd).length}/${ps.length} con sonido`;
+    qq(el, '#nppl').innerHTML = ps.map(([k, p]) => `<div class="pp ${p.on ? '' : 'off'} ${(room ? p.on : p.snd) ? 'rdy' : ''} ${k === PID ? 'me' : ''}">${avatarSVG(p.av || 0, 52)}<span>${esc(p.name)}</span></div>`).join('');
+    qq(el, '#nnp').textContent = room ? `${ps.length}` : `${ps.filter(([, p]) => p.snd).length}/${ps.length} con sonido`;
   }
   return { el, update: upd };
 }
@@ -1578,7 +1585,7 @@ function scrNPlay() {
         can = true;
         const tick = () => { const t = (st.at - nNow()) / 1000; qq(el, '#nmsg').textContent = t > 0 ? `Arranca en ${Math.ceil(t)}…` : (st.run ? 'Otra vez desde el principio' : '¡Escuchá!'); };
         tick(); clock = setInterval(tick, 200);
-        sub = nRunning() ? '' : 'Tu celu no tiene sonido activado';
+        sub = st.where === 'room' ? 'Escuchá la pantalla grande' : nRunning() ? '' : 'Tu celu no tiene sonido activado';
       }
     }
     else if (step === 'stop') { msg = mine ? '¡Apretaste!' : '¡Alguien apretó!'; txt = mine ? '¡YA!' : '✋'; }
@@ -1600,7 +1607,7 @@ function scrNPlay() {
 }
 
 function scrNAnswer() {
-  const st0 = ST(), i0 = st0.i, until = st0.turn ? st0.turn.until : nNow() + 20000;
+  const st0 = ST(), i0 = st0.i, until = st0.turn ? st0.turn.until : nNow() + 10000;
   buzz([60, 40, 60]); sfx('reveal');
   const el = mk(`<div class="body">
     <p class="kick" style="text-align:center">¡TE TOCA!</p><h1 class="title sm">¿Qué tema es?</h1>
