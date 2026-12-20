@@ -47,6 +47,9 @@ button{font:inherit;letter-spacing:inherit;cursor:pointer;color:inherit}
 .lcard b{font-family:var(--disp);font-weight:800;font-size:22px;letter-spacing:0;color:#fff;line-height:1.1}
 .lcard span{font-size:15px;color:#bcd3da}
 .lcard small{font-size:17px;color:var(--gold)}
+.lcard.mix{border-color:var(--gold);background:linear-gradient(180deg,rgba(255,200,40,.14),rgba(0,0,0,.55))}
+.lcard.mix:hover{border-color:#ffe08a}
+.lcard.done{opacity:.55}
 .lcard .used{align-self:flex-start;margin-bottom:2px;font-size:14px;color:var(--mute);border:1px solid #3a362e;border-radius:99px;padding:1px 8px}
 .where{display:flex;gap:12px;margin:0 0 18px}
 .where button{border:2px solid #2c4650;border-radius:14px;background:rgba(0,0,0,.5);color:#bcd3da;padding:10px 20px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:20px;min-width:250px}
@@ -109,6 +112,7 @@ button{font:inherit;letter-spacing:inherit;cursor:pointer;color:inherit}
 .reveal{display:flex;align-items:center;gap:4vw;animation:enter .6s}
 .reveal img{width:min(40vh,32vw);aspect-ratio:1;border-radius:18px;border:4px solid var(--line);object-fit:cover;box-shadow:0 20px 70px rgba(0,0,0,.6)}
 .reveal .t{font-family:var(--disp);font-weight:800;font-size:clamp(30px,3.6vw,60px);color:#fff;letter-spacing:0;line-height:1.05;max-width:40vw}
+.reveal .from{font-size:clamp(15px,1.3vw,20px);color:var(--mute);margin-top:6px}
 .reveal .a{font-size:clamp(24px,2.4vw,38px);color:var(--line);margin-top:6px}
 .reveal .w{margin-top:22px;display:flex;align-items:center;gap:12px;font-size:clamp(26px,2.6vw,40px);color:var(--ok)}
 .reveal .w.none{color:var(--mute)}
@@ -209,8 +213,8 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:45}
 import {
   db, ref, R, set, get, update, remove, onValue, serverTimestamp,
   $, $$, esc, norm, shuffle, store, newCode, CODE_RX, cover, avatarSVG, sfx, watchUpdates, keepAwake
-} from './shared.js?v=261220051323';
-const BUILD = '261220051323'; // set by the publish script, together with version.txt and the import above
+} from './shared.js?v=261220073054';
+const BUILD = '261220073054'; // set by the publish script, together with version.txt and the import above
 watchUpdates(BUILD);
 keepAwake();
 
@@ -220,6 +224,7 @@ const TURN = 10;         // seconds to find and pick the answer
 const LEAD = 1600;       // ms between telling the phones to play and the shared start
 const GRACE = 700;       // ms to collect buzzes that were pressed at about the same time
 const AUTO_NEXT = 8000;  // ms on the reveal before the next song (when "Pasar solo" is on)
+const GAME = 20;         // songs per game; a list of 40 gives two games before it repeats
 
 /* ================= state ================= */
 let WHERE = 'phone';     // 'phone': each phone plays the song (remote, over Discord) · 'room': this screen plays it (everyone together)
@@ -308,12 +313,40 @@ function isRight(ans, s) {
 
 /* ================= home: pick a list ================= */
 let IDX = {};
+let PLAYED = {}; // list id -> number of its songs already played (in any game)
 async function loadLists() {
   try { IDX = (await get(ref(db, 'nidx'))).val() || {}; } catch { IDX = {}; }
-  const used = store.get('nota-used', []);
-  const ids = Object.keys(IDX).sort((a, b) => (used.includes(a) ? 1 : 0) - (used.includes(b) ? 1 : 0) || (IDX[a].o || 0) - (IDX[b].o || 0));
-  $('#lists').innerHTML = ids.length ? ids.map((id, i) => `<button class="lcard" data-l="${id}" style="animation-delay:${i * 50}ms">${used.includes(id) ? '<span class="used sys">ya la jugaron</span>' : ''}<b>${esc(IDX[id].name)}</b><span class="sys">${esc(IDX[id].desc || '')}</span><small>${IDX[id].n || '?'} temas</small></button>`).join('')
+  const ids0 = Object.keys(IDX);
+  const pl = await Promise.all(ids0.map(id => get(ref(db, `nl/${id}/played`)).then(x => Object.values(x.val() || {}).filter(Boolean).length).catch(() => 0)));
+  PLAYED = Object.fromEntries(ids0.map((id, k) => [id, pl[k]]));
+  const left = id => Math.max(0, (IDX[id].n || 0) - (PLAYED[id] || 0));
+  const ids = ids0.sort((a, b) => (left(a) ? 0 : 1) - (left(b) ? 0 : 1) || (IDX[a].o || 0) - (IDX[b].o || 0));
+  const games = id => Math.max(1, Math.round((IDX[id].n || GAME) / GAME));
+  const status = id => {
+    const n = IDX[id].n || 0, l = left(id), g = games(id);
+    if (!l) return '<span class="used sys">ya se jugaron todas</span>';
+    if (l === n) return `<small>${g > 1 ? `${g} partidas` : '1 partida'} · ${n} temas</small>`;
+    return `<small>quedan ${l} sin jugar${l < GAME ? ` (se completa con repetidos)` : ''}</small>`;
+  };
+  const total = ids.reduce((t, id) => t + left(id), 0);
+  $('#lists').innerHTML = ids.length ? `<button class="lcard mix" data-l="mix"><b>🎲 Mezcla</b><span class="sys">${GAME} temas al azar de todas las listas</span><small>${total} sin jugar</small></button>`
+    + ids.map((id, i) => `<button class="lcard ${left(id) ? '' : 'done'}" data-l="${id}" style="animation-delay:${(i + 1) * 40}ms"><b>${esc(IDX[id].name)}</b><span class="sys">${esc(IDX[id].desc || '')}</span>${status(id)}</button>`).join('')
     : '<div class="sys" style="color:var(--mute)">No hay listas cargadas todavía.</div>';
+}
+// played marks are keyed by Deezer id, so they survive a list growing or being reordered
+// the songs of one game: unplayed ones first, at random; if they run out, already played ones fill in
+async function pickSongs(id) {
+  const ids = id === 'mix' ? Object.keys(IDX) : [id];
+  const Ls = await Promise.all(ids.map(l => get(ref(db, `nl/${l}`)).then(x => [l, x.val()])));
+  const all = [], seen = new Set();
+  for (const [l, L] of Ls) {
+    if (!L || !L.songs) continue;
+    const pl = L.played || {};
+    toArr(L.songs).forEach(x => { if (x && !seen.has(+x.dz)) { seen.add(+x.dz); all.push({ s: { ...x, l, k: x.dz, ln: L.name }, old: !!pl[x.dz] }); } });
+  }
+  if (!all.length) throw new Error('lista vacía');
+  const pick = [...shuffle(all.filter(x => !x.old)), ...shuffle(all.filter(x => x.old))].slice(0, GAME).map(x => x.s);
+  return { name: id === 'mix' ? 'Mezcla' : (Ls[0][1] || {}).name || '', songs: pick };
 }
 loadLists();
 let again = null; // set when picking a new list for the same room
@@ -321,10 +354,8 @@ $('#lists').onclick = async e => {
   const b = e.target.closest('.lcard'); if (!b) return;
   const id = b.dataset.l; $$('.lcard').forEach(x => x.disabled = true);
   try {
-    const L = (await get(ref(db, `nl/${id}`))).val();
-    if (!L || !L.songs) throw new Error('lista vacía');
-    const order = shuffle(Object.keys(toArr(L.songs)).map(Number));
-    const info = { created: serverTimestamp(), title: 'En una nota', mode: 'nota', list: id, order, where: pickWhere };
+    const L = await pickSongs(id);
+    const info = { created: serverTimestamp(), title: 'En una nota', mode: 'nota', list: id, listName: L.name, songs: L.songs, where: pickWhere };
     const st = { ph: 'lobby', mode: 'nota', where: pickWhere, listName: L.name };
     if (pickWhere === 'room') hUnlock();
     let c = again;
@@ -355,9 +386,14 @@ async function enterRoom(c) {
   subs.forEach(u => u()); subs.length = 0; stopSong();
   const snap = (await get(R(c))).val() || {};
   const info = snap.info || {};
-  LIST = (await get(ref(db, `nl/${info.list}`))).val();
-  if (LIST) LIST.songs = toArr(LIST.songs);
-  ORDER = toArr(info.order);
+  if (info.songs) {
+    LIST = { name: info.listName || '', mix: info.list === 'mix', songs: toArr(info.songs) };
+    ORDER = LIST.songs.map((x, k) => k);
+  } else {
+    LIST = (await get(ref(db, `nl/${info.list}`))).val();
+    if (LIST) LIST.songs = toArr(LIST.songs);
+    ORDER = toArr(info.order);
+  }
   ST = snap.st || { ph: 'lobby' }; SC = snap.sc || {}; P = snap.players || {};
   WHERE = (ST.where || info.where) === 'room' ? 'room' : 'phone';
   if (WHERE === 'room') hUnlock();
@@ -403,8 +439,6 @@ function renderLobby() {
 }
 $('#bStart').onclick = async () => {
   $('#bStart').disabled = true;
-  const used = store.get('nota-used', []); const id = (await get(R(code, 'info/list'))).val();
-  if (id && !used.includes(id)) store.set('nota-used', [...used, id]);
   SC = {}; await update(R(code), { sc: null, hist: null });
   show('play'); loadSong(0);
 };
@@ -417,6 +451,7 @@ async function loadSong(i) {
   BZ = {}; AN = {}; LD = {}; firstBuzzAt = 0;
   const s = song(i), nx = song(i + 1);
   if (!s) return finish();
+  if (s.l != null && s.k != null) update(ref(db), { [`nl/${s.l}/played/${s.k}`]: true }).catch(() => {});
   await writeSt({ ph: 'play', i, n: ORDER.length, clip: s.c, nclip: nx ? nx.c : null, step: 'load', run: 0, at: null, q: null, qi: null, turn: null, out: null, last: null, res: null, pause: null });
   songSubs.push(onValue(R(code, `an/${i}`), x => { AN = x.val() || {}; onAnswer(); }));
   renderPlay();
@@ -506,7 +541,7 @@ async function lostSong() { await reveal(null, null); }
 async function reveal(w, pos) {
   clearT('run', 'turn', 'grace', 'miss', 'clock', 'load');
   const s = song();
-  await writeSt({ step: 'reveal', turn: null, res: { w, dz: s.dz, t: s.t, a: s.a, al: s.al || '' } });
+  await writeSt({ step: 'reveal', turn: null, res: { w, dz: s.dz, t: s.t, a: s.a, al: s.al || '', ln: LIST && LIST.mix ? s.ln || '' : '' } });
   await update(R(code, `hist/${ST.i}`), { w, pos: pos ?? null, sid: ORDER[ST.i] });
   if (w) { sfx('win'); burst(120); } else sfx('reveal');
   if (WHERE === 'room') hPlay(s.c, now() + 900, 20); // the whole clip, now that everyone knows it
@@ -562,7 +597,7 @@ function renderPlay() {
     turnClock();
   } else if (st === 'reveal' && ST.res) {
     const r = ST.res;
-    c.innerHTML = `<div class="reveal"><img src="${cover(r.al, 500)}" alt=""><div><div class="t">${esc(r.t)}</div><div class="a">${esc(r.a)}</div>
+    c.innerHTML = `<div class="reveal"><img src="${cover(r.al, 500)}" alt=""><div><div class="t">${esc(r.t)}</div><div class="a">${esc(r.a)}</div>${r.ln ? `<div class="from">de la lista «${esc(r.ln)}»</div>` : ''}
       ${r.w ? `<div class="w">${pAv(r.w, 64)} ¡${esc(pName(r.w))} la sacó! +1</div>` : '<div class="w none">Nadie la sacó 😶</div>'}</div></div>`;
   }
   renderBoard();
