@@ -56,6 +56,7 @@ button{font:inherit;letter-spacing:inherit;cursor:pointer;color:inherit}
 .spbtn{display:flex;flex-direction:column;align-items:center;gap:2px;border-color:#ff5fb3;color:#ff9bd0;padding:8px 22px}
 .spbtn small{font-size:14px;color:var(--line);opacity:.8}
 .spbtn:hover{border-color:#ff9bd0}
+.spbtn.nota{border-color:#2fd6ff;color:#8fe9ff;text-decoration:none}.spbtn.nota:hover{border-color:#8fe9ff}
 .resume{display:flex;gap:8px}
 .resume input{flex:1;font:inherit;font-size:26px;letter-spacing:.3em;text-transform:uppercase;text-align:center;background:#0c0c0c;color:var(--gold);border:2px solid #555;border-radius:10px;min-height:48px}
 .resume input:focus{outline:0;border-color:var(--gold)}
@@ -271,6 +272,7 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:45}
   <div class="homebox">
     <button class="btn pri" id="bCreate">Crear sala</button>
     <button class="btn spbtn" id="bSpecial" data-sp="shakira">Especial Shakira<small class="sys">Solo deathmatch · sus mejores temas</small></button>
+    <a class="btn spbtn nota" href="./nota.html">En una nota<small class="sys">Modo nuevo · adiviná el tema por el principio</small></a>
     <div class="resume"><input id="iCode" maxlength="6" placeholder="CÓDIGO" aria-label="Código de sala para retomar"><button class="btn" id="bResume">Retomar</button></div>
     <div class="sys" id="homeMsg" style="min-height:20px;color:#ff8a8a;font-size:15px;text-align:center"></div>
   </div>
@@ -367,8 +369,8 @@ import {
   R, set, get, update, remove, onValue, onChildAdded, serverTimestamp,
   $, $$, esc, norm, sleep, shuffle, store, newCode, CODE_RX,
   GENRES, GENRE_COLOR, cover, preview, avatarSVG, AVATARS, sfx, watchUpdates, keepAwake
-} from './shared.js?v=261212014530';
-const BUILD = '261212014530'; // set by the publish script, together with version.txt and the import above
+} from './shared.js?v=261220042739';
+const BUILD = '261220042739'; // set by the publish script, together with version.txt and the import above
 watchUpdates(BUILD);
 keepAwake();
 

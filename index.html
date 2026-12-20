@@ -415,6 +415,38 @@ input:focus-visible{outline:none}
   .scr{transform:none!important}
 }
 @media (min-width:600px){.avgrid{grid-template-columns:repeat(5,1fr)}}
+/* ---------- En una nota ---------- */
+.nplay{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:4px 0}
+.nnum{margin:0;font-size:18px;letter-spacing:.2em;color:var(--mute)}
+.nmsg{margin:0;font-size:clamp(26px,8vw,36px);color:#fff;min-height:1.2em;line-height:1.05}
+.nsub{margin:0;font-family:var(--txt);letter-spacing:0;font-size:15px;color:#9fdcec;min-height:1.3em}
+.nbuzz{--s:min(74vw,46vh,330px);width:var(--s);height:var(--s);border-radius:50%;border:0;margin:8px 0;display:grid;place-items:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  background:radial-gradient(circle at 50% 35%,#5d6c70,#2a3133 70%);box-shadow:0 12px 0 #151a1b,0 20px 40px rgba(0,0,0,.6),inset 0 4px 10px rgba(255,255,255,.12);color:#cfd8da;transition:transform .08s,box-shadow .08s,background .3s}
+.nbuzz span{font-family:var(--disp);font-weight:900;font-size:calc(var(--s) * .17);letter-spacing:-.01em;line-height:1;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.nbuzz.live{background:radial-gradient(circle at 50% 35%,#7ff0ff,#2fd6ff 45%,#0a8fb3 75%);color:#032a35;box-shadow:0 12px 0 #066680,0 20px 50px rgba(47,214,255,.45),inset 0 6px 14px rgba(255,255,255,.45);animation:nglow 1.6s ease-in-out infinite}
+.nbuzz.live:active{transform:translateY(9px);box-shadow:0 3px 0 #066680,0 10px 30px rgba(47,214,255,.4),inset 0 6px 14px rgba(255,255,255,.45)}
+.nbuzz.hit{background:radial-gradient(circle at 50% 35%,#ffe58a,#f6c026 50%,#b37f0b 80%);color:#2a1d00;transform:translateY(9px);box-shadow:0 3px 0 #8a6510,0 0 60px rgba(246,192,38,.7)}
+.nbuzz:disabled{cursor:default}
+@keyframes nglow{50%{box-shadow:0 12px 0 #066680,0 20px 80px rgba(47,214,255,.75),inset 0 6px 14px rgba(255,255,255,.45)}}
+@media (prefers-reduced-motion:reduce){.nbuzz.live{animation:none}}
+#nsnd{position:fixed;inset:0;z-index:80;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:30px;background:rgba(6,14,17,.94);color:#fff;text-align:center;font:inherit;letter-spacing:.04em}
+#nsnd .e{font-size:84px;animation:pop 1.4s infinite}
+#nsnd b{font-family:var(--disp);font-weight:800;font-size:clamp(24px,7.4vw,34px);letter-spacing:0;color:#2fd6ff;line-height:1.1}
+#nsnd small{font-family:var(--txt);letter-spacing:0;font-size:15px;color:#bcd3da}
+.ncd{height:12px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:14px}
+.ncd i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff3b3b,#f6c026 40%,#2fd6ff);transition:width .15s linear}
+.ncdt{margin:6px 0 0;text-align:center;font-family:var(--disp);font-weight:900;font-size:34px;letter-spacing:0;color:#fff}
+.ncdt.low{color:var(--red)}
+.ib.pick{width:auto;padding:0 12px;font-size:17px;white-space:nowrap;background:rgba(47,214,255,.14);border-color:rgba(47,214,255,.6);color:#bff3ff}
+.ib.pick.done{background:#2fd6ff;color:#032a35}
+.nrev .cv{width:min(62vw,280px);height:auto;aspect-ratio:1;border-radius:18px}
+.nrev .cv img{border-radius:18px}
+.nscore{margin:0;font-size:22px;color:var(--ink)}.nscore b{color:var(--gold);font-weight:400}
+.nrank{list-style:none;margin:8px 0;padding:0;width:100%;display:flex;flex-direction:column;gap:8px}
+.nrank li{display:grid;grid-template-columns:40px 40px 1fr auto;gap:10px;align-items:center;background:rgba(255,255,255,.04);border:1.5px solid var(--line);border-radius:14px;padding:6px 12px;font-size:22px;text-align:left}
+.nrank li.me{border-color:var(--gold);background:rgba(246,192,38,.1)}
+.nrank li span{font-size:24px}.nrank li em{font-style:normal;color:var(--gold);font-size:26px}
+.nrank .av{width:40px;height:40px;border-radius:50%}
 </style>
 </head>
 <body class="nopad">
@@ -435,8 +467,8 @@ import {
   db, R, ref, set, get, update, remove, push, onValue, onDisconnect, runTransaction, serverTimestamp,
   $, $$, esc, norm, store, myId, CODE_RX, GENRES, GENRE_COLOR, EMOJIS, cover, searchSongs, AVATARS, avatarSVG, avatarURL, sfx,
   watchUpdates, keepAwake
-} from './shared.js?v=261212014530';
-const BUILD = '261212014530'; // set by the publish script, together with version.txt and the import above
+} from './shared.js?v=261220042739';
+const BUILD = '261220042739'; // set by the publish script, together with version.txt and the import above
 
 /* ================= state ================= */
 const PID = myId();
@@ -607,12 +639,13 @@ function hdr(on) {
   if (!on) return;
   const me = ME() || {}, st = ST(), ing = st.ph && st.ph !== 'lobby';
   $('#tcode').textContent = CODE || '';
-  const sig = [me.name, me.av, me.dbl, me.veto, ing, me.ready].join('|');
+  const nsc = st.mode === 'nota' ? ((V('sc') || {})[PID] || 0) : null;
+  const sig = [me.name, me.av, me.dbl, me.veto, ing, me.ready, st.mode, nsc].join('|');
   if ($top.dataset.sig === sig) return;
   const prev = ($top.dataset.sig || '').split('|');
   $top.dataset.sig = sig;
   const dbl = me.dbl ?? 0, veto = me.veto ?? 0;
-  $('#tstat').innerHTML = ing ? `<span class="badge ${dbl ? '' : 'zero'} ${prev[2] && +prev[2] !== dbl ? 'bump' : ''}" title="Votos dobles que te quedan">⚡×2 <b>${dbl}</b></span><span class="badge save ${veto ? '' : 'zero'} ${prev[3] && +prev[3] !== veto ? 'bump' : ''}" title="Salvadas que te quedan">🛟 <b>${veto}</b></span>` : '';
+  $('#tstat').innerHTML = st.mode === 'nota' ? (ing ? `<span class="badge ${prev[7] && +prev[7] !== nsc ? 'bump' : ''}" title="Tus puntos">🎯 <b>${nsc}</b></span>` : '') : ing ? `<span class="badge ${dbl ? '' : 'zero'} ${prev[2] && +prev[2] !== dbl ? 'bump' : ''}" title="Votos dobles que te quedan">⚡×2 <b>${dbl}</b></span><span class="badge save ${veto ? '' : 'zero'} ${prev[3] && +prev[3] !== veto ? 'bump' : ''}" title="Salvadas que te quedan">🛟 <b>${veto}</b></span>` : '';
   const b = $('#tme');
   b.disabled = !!ing;
   b.setAttribute('aria-label', ing ? `Jugás como ${me.name || ''}` : `Jugás como ${me.name || ''}. Tocá para cambiar nombre o avatar`);
@@ -820,6 +853,7 @@ function render() {
   const me = ME(); if (!me) return;
   const st = ST(), ph = st.ph || 'lobby';
   if (editing) { if (ph === 'lobby') return; editing = false; }
+  if (st.mode === 'nota') return renderNota(st, ph);
   hdr(true); padOn(ph !== 'lobby');
   const gi = st.gi, k = st.duel && st.duel.k;
   W('gv', ph === 'groups' && gi != null ? `votes/${gi}` : null);
@@ -1370,6 +1404,275 @@ function scrEnd() {
   };
 }
 
+/* ================= "En una nota": guess the song (st.mode === 'nota') ================= */
+// The song plays on every phone (not through the host screen or a stream). The host sets a shared start time
+// (st.at, Firebase server ms); each phone schedules the clip with Web Audio and, on ¡LA SÉ!, reports how many
+// seconds of its own audio it had heard. Lowest wins: fair even if a phone started a bit late.
+const N_LIMIT = 15;
+let nOff = 0, nActx = null, nCur = null, nKey = '', nLoaded = '', nSnd = null;
+const nClips = new Map();
+onValue(ref(db, '.info/serverTimeOffset'), s => { nOff = s.val() || 0; });
+const nNow = () => Date.now() + nOff;
+function nAC() {
+  if (!nActx) {
+    const C = window.AudioContext || window.webkitAudioContext; nActx = new C();
+    nActx.onstatechange = () => { nSyncSnd(); schedule(); };
+  }
+  return nActx;
+}
+const nRunning = () => !!nActx && nActx.state === 'running';
+function nSyncSnd() { // the host screen shows who still has to turn the sound on
+  if (!inRoom || !CODE || ST().mode !== 'nota') return;
+  const on = nRunning(); if (nSnd === on) return; nSnd = on;
+  update(R(CODE, `players/${PID}`), { snd: on }).catch(() => {});
+}
+async function nUnlock() {
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {} // iPhone: sound even with the silent switch on
+  const a = nAC();
+  try { await a.resume(); } catch {}
+  try { const s = a.createBufferSource(); s.buffer = a.createBuffer(1, 1, 22050); s.connect(a.destination); s.start(0); } catch {}
+  nSyncSnd(); schedule();
+  return nRunning();
+}
+function nClip(cid) {
+  if (!cid) return Promise.reject(new Error('sin tema'));
+  if (!nClips.has(cid)) {
+    const p = get(ref(db, `clips/${cid}`)).then(s => {
+      const b64 = s.val(); if (!b64) throw new Error('falta el audio');
+      const bin = atob(b64), u = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+      return new Promise((ok, bad) => nAC().decodeAudioData(u.buffer, ok, bad));
+    });
+    p.catch(() => nClips.delete(cid));
+    nClips.set(cid, p);
+    while (nClips.size > 4) nClips.delete(nClips.keys().next().value);
+  }
+  return nClips.get(cid);
+}
+function nStop() {
+  if (!nCur) return;
+  const c = nCur; nCur = null;
+  try { const t = nActx.currentTime; c.g.gain.setTargetAtTime(0, t, .03); c.s.stop(t + .15); } catch {}
+}
+// start (or join late) the run that the host scheduled at st.at
+async function nPlayRun(st, from = 0, len = N_LIMIT, key) {
+  const buf = await nClip(st.clip); if (nKey !== key) return;
+  const a = nAC(), lag = (st.at - nNow()) / 1000, skip = Math.max(0, -lag) + from;
+  if (skip >= from + len - .2) return;
+  const when = a.currentTime + Math.max(0, lag), s = a.createBufferSource(), g = a.createGain();
+  s.buffer = buf; s.connect(g); g.connect(a.destination);
+  g.gain.setValueAtTime(1, when); g.gain.setValueAtTime(1, when + (from + len - skip) - .4); g.gain.linearRampToValueAtTime(0, when + (from + len - skip));
+  s.start(when, skip, from + len - skip);
+  nStop(); nCur = { s, g, start: when - (skip - from), key };
+}
+// seconds of the song this phone had played when ¡LA SÉ! was pressed (corrected for the speaker's delay)
+function nPos(st) {
+  if (nCur && nCur.key === `${st.i}:${st.run}` && nRunning()) {
+    const lat = Math.min(.5, nActx.outputLatency || 0);
+    return Math.max(0, nActx.currentTime - nCur.start - lat);
+  }
+  return Math.max(0, (nNow() - st.at) / 1000); // no sound on this phone: by the shared clock
+}
+function nDrive(st, ph) {
+  if (ph !== 'play') { nKey = ''; nStop(); return; }
+  if (st.clip && nLoaded !== `${st.i}`) {
+    const i = st.i;
+    nClip(st.clip).then(() => {
+      if (ST().i !== i) return;
+      nLoaded = `${i}`; set(R(CODE, `ld/${i}/${PID}`), true).catch(() => {});
+      if (st.nclip) nClip(st.nclip).catch(() => {}); // the next one, in the background
+    }).catch(() => {});
+  }
+  let key = '';
+  if (st.step === 'play' && st.at) key = `${st.i}:${st.run}`;
+  if (st.step === 'reveal') key = `rev:${st.i}`;
+  if (key === nKey) return;
+  nStop();
+  if (!key || !nRunning()) { nKey = ''; return; }
+  nKey = key;
+  if (st.step === 'play') nPlayRun(st, 0, N_LIMIT, key).catch(() => {});
+  else nPlayRun({ ...st, at: nNow() + 300 }, 0, 20, key).catch(() => {}); // reveal: the whole clip again
+}
+
+function renderNota(st, ph) {
+  W('sc', 'sc');
+  hdr(true); padOn(false);
+  document.body.style.setProperty('--acc', '#2fd6ff');
+  nSyncSnd(); nDrive(st, ph);
+  nSndGate(ph !== 'end' && !nRunning());
+  if (ph === 'lobby') return show('n-lobby', scrNLobby);
+  if (ph === 'end') return show('n-end', scrNEnd);
+  if (st.step === 'turn' && st.turn && st.turn.p === PID) return show(`n-ans:${st.i}:${st.run}:${st.qi}`, scrNAnswer);
+  if (st.step === 'reveal') return show(`n-rev:${st.i}`, scrNReveal);
+  return show(`n-play:${st.i}`, scrNPlay);
+}
+// full-screen "turn the sound on" button: browsers only let a page play sound after a tap
+function nSndGate(on) {
+  let g = $('#nsnd');
+  if (!on) { if (g) g.remove(); return; }
+  if (g) return;
+  g = document.createElement('button'); g.id = 'nsnd'; g.type = 'button';
+  g.innerHTML = '<span class="e">🔊</span><b>Tocá para activar el sonido</b><small>La música suena en tu celu. Subí el volumen.</small>';
+  g.addEventListener('click', async () => { buzz(15); if (await nUnlock()) { g.remove(); sfx('join'); } else toast('No pude activar el sonido. Probá de nuevo.'); });
+  document.body.appendChild(g);
+}
+
+function scrNLobby() {
+  const el = mk(`<div class="center">
+    <p class="kick">EN UNA NOTA</p><h1 class="title sm" id="nlt"></h1>
+    <p class="lead">Va a sonar el principio de cada tema <b>en tu celu</b>. Si lo sabés, tocá <b>¡LA SÉ!</b> y tenés <b>20 segundos</b> para buscarlo y elegirlo.</p>
+    <p class="lead">Bien: <b>+1</b>. Mal o sin respuesta: <b>−1</b> y quedás afuera de ese tema. Si no apretás, no perdés nada.</p>
+    <p class="lead" style="font-size:13.5px;color:#9fb8c0">Subí el volumen. Con auriculares Bluetooth se escucha un poco más tarde: mejor parlante o cable.</p>
+    <div class="readybox" id="nok"><h2>🔊 Sonido listo</h2><button class="btn ghost" id="ntest" type="button">Probar sonido</button></div>
+    <h2 class="lbl" style="width:100%">En la sala <small id="nnp"></small></h2>
+    <div id="nppl" class="ppl"></div>
+    ${LOOK}
+  </div>`);
+  qq(el, '#ntest').addEventListener('click', async () => { await nUnlock(); sfx('win'); buzz(20); });
+  let sig = '';
+  function upd() {
+    qq(el, '#nlt').textContent = ST().listName || '';
+    qq(el, '#nok').hidden = !nRunning();
+    const ps = Object.entries(V('players') || {}).filter(([, p]) => p && p.name != null).sort((a, b) => (a[1].at || 0) - (b[1].at || 0));
+    const s = JSON.stringify(ps.map(([k, p]) => [k, p.name, p.av, !!p.on, !!p.snd]));
+    if (s === sig) return; sig = s;
+    qq(el, '#nppl').innerHTML = ps.map(([k, p]) => `<div class="pp ${p.on ? '' : 'off'} ${p.snd ? 'rdy' : ''} ${k === PID ? 'me' : ''}">${avatarSVG(p.av || 0, 52)}<span>${esc(p.name)}</span></div>`).join('');
+    qq(el, '#nnp').textContent = `${ps.filter(([, p]) => p.snd).length}/${ps.length} con sonido`;
+  }
+  return { el, update: upd };
+}
+
+function scrNPlay() {
+  const el = mk(`<div class="nplay">
+    <p class="nnum" id="nnum"></p>
+    <p class="nmsg" id="nmsg" role="status"></p>
+    <button class="nbuzz" id="nbz" type="button"><span id="nbzt">¡LA SÉ!</span></button>
+    <p class="nsub" id="nsub"></p>
+  </div>`);
+  const $b = qq(el, '#nbz');
+  let pressed = '', clock = 0;
+  async function press(e) {
+    if (e) e.preventDefault();
+    const st = ST(), k = `${st.i}:${st.run}`;
+    if (st.step !== 'play' || (st.out || {})[PID] || pressed === k) return;
+    const pos = nPos(st);
+    if (pos < 0 || pos > N_LIMIT + .5) return;
+    pressed = k; nStop(); buzz([40, 30, 60]); sfx('vote');
+    $b.classList.add('hit'); upd();
+    try { await set(R(CODE, `bz/${st.i}/${st.run}/${PID}`), Math.round(pos * 1000) / 1000); }
+    catch { pressed = ''; toast('No se mandó. ¡Apretá de nuevo!'); upd(); }
+  }
+  $b.addEventListener('pointerdown', press);
+  $b.addEventListener('click', e => { if (e.detail === 0) press(e); }); // keyboard
+  function upd() {
+    const st = ST(), step = st.step, out = (st.out || {})[PID], mine = pressed === `${st.i}:${st.run}`;
+    const q = toArr(st.q), qi = st.qi || 0, n = q.indexOf(PID);
+    qq(el, '#nnum').textContent = `Tema ${(st.i || 0) + 1} de ${st.n || '?'}`;
+    let msg = '', sub = '', can = false, txt = '¡LA SÉ!';
+    clearInterval(clock); clock = 0;
+    if (step === 'load') { msg = 'Preparando el tema…'; txt = '…'; }
+    else if (step === 'play') {
+      if (out) { msg = 'Ya erraste este tema'; sub = 'Esperá al próximo'; txt = '✗'; }
+      else if (mine) { msg = '¡Apretaste!'; txt = '¡YA!'; }
+      else {
+        can = true;
+        const tick = () => { const t = (st.at - nNow()) / 1000; qq(el, '#nmsg').textContent = t > 0 ? `Arranca en ${Math.ceil(t)}…` : (st.run ? 'Otra vez desde el principio' : '¡Escuchá!'); };
+        tick(); clock = setInterval(tick, 200);
+        sub = nRunning() ? '' : 'Tu celu no tiene sonido activado';
+      }
+    }
+    else if (step === 'stop') { msg = mine ? '¡Apretaste!' : '¡Alguien apretó!'; txt = mine ? '¡YA!' : '✋'; }
+    else if (step === 'turn' && st.turn) {
+      msg = `${pName(st.turn.p)} está respondiendo…`; txt = '⏳';
+      if (n > qi) sub = n === qi + 1 ? 'Si erra, ¡te toca a vos!' : `Estás en la fila: ${n - qi}° después`;
+    }
+    else if (step === 'miss' && st.last) {
+      msg = st.last.p === PID ? (st.last.to ? 'No llegaste: −1' : 'No era: −1') : `${pName(st.last.p)} ${st.last.to ? 'no llegó' : 'erró'}: −1`;
+      txt = '✗';
+    }
+    if (!clock) qq(el, '#nmsg').textContent = msg;
+    qq(el, '#nsub').textContent = sub;
+    qq(el, '#nbzt').textContent = txt;
+    $b.disabled = !can; $b.classList.toggle('live', can);
+    if (!mine) $b.classList.remove('hit');
+  }
+  return { el, update: upd };
+}
+
+function scrNAnswer() {
+  const st0 = ST(), i0 = st0.i, until = st0.turn ? st0.turn.until : nNow() + 20000;
+  buzz([60, 40, 60]); sfx('reveal');
+  const el = mk(`<div class="body">
+    <p class="kick" style="text-align:center">¡TE TOCA!</p><h1 class="title sm">¿Qué tema es?</h1>
+    <div class="ncd" aria-hidden="true"><i id="ncdb"></i></div><p class="ncdt" id="ncdt" role="timer"></p>
+    <div class="search"><span class="ico" aria-hidden="true">🔍</span><input id="aq" type="search" enterkeyhint="search" placeholder="Escribí el nombre del tema" aria-label="Buscar el tema" autocomplete="off" autocorrect="off" spellcheck="false"></div>
+    <p class="lead" id="asent" hidden></p>
+    <ul id="ares" class="list results" aria-label="Resultados"></ul>
+  </div>`);
+  const $q = qq(el, '#aq'), $res = qq(el, '#ares');
+  let results = [], seq = 0, tmr = 0, sent = false;
+  const total = Math.max(1, until - nNow());
+  const clock = setInterval(() => {
+    if (!el.isConnected) return clearInterval(clock);
+    const left = Math.max(0, until - nNow());
+    qq(el, '#ncdb').style.width = `${left / total * 100}%`;
+    const s = Math.ceil(left / 1000); const t = qq(el, '#ncdt');
+    if (t.textContent !== `${s}`) { t.textContent = `${s}`; t.classList.toggle('low', s <= 5); if (s <= 5 && s > 0 && !sent) buzz(8); }
+  }, 150);
+  $q.addEventListener('input', () => {
+    clearTimeout(tmr); const v = $q.value.trim(), my = ++seq;
+    if (v.length < 2) { results = []; $res.innerHTML = ''; return; }
+    $res.innerHTML = `<li class="ld"><span class="eq gold">${EQ}</span>Buscando…</li>`;
+    tmr = setTimeout(async () => {
+      try { const r = await searchSongs(v); if (my !== seq || sent) return; results = r;
+        $res.innerHTML = r.length ? r.map((x, k) => `<li class="song" style="--i:${k}">${coverImg(x, 120)}${meta(x)}<button class="ib pick" type="button" data-i="${k}" aria-label="Es ${esc(x.t)} de ${esc(x.a)}">Es este</button></li>`).join('')
+          : `<li class="empty">No encontré nada con eso. Probá con otras palabras.</li>`; }
+      catch { if (my === seq) $res.innerHTML = `<li class="empty">No pude buscar. Probá de nuevo.</li>`; }
+    }, 300);
+  });
+  $q.addEventListener('keydown', e => { if (e.key === 'Enter') $q.blur(); });
+  $res.addEventListener('click', async e => {
+    const b = e.target.closest('.pick'); if (!b || sent) return;
+    const r = results[+b.dataset.i]; if (!r) return;
+    sent = true; buzz(20); $q.blur();
+    $$('.pick', $res).forEach(x => x.disabled = true); b.classList.add('done');
+    const a = qq(el, '#asent'); a.hidden = false; a.innerHTML = `Mandaste <b>${esc(r.t)}</b> · ${esc(r.a)}. ¿Estará bien? 🤞`;
+    try { await set(R(CODE, `an/${i0}/${PID}`), { dz: r.dz, t: r.t || '', a: r.a || '', al: r.al || '' }); }
+    catch { sent = false; a.hidden = true; $$('.pick', $res).forEach(x => x.disabled = false); toast('No se mandó. Tocá de nuevo.'); }
+  });
+  setTimeout(() => { try { $q.focus(); } catch {} }, 350);
+  return { el };
+}
+
+function scrNReveal() {
+  const st = ST(), r = st.res || {}, sc = (V('sc') || {})[PID] || 0;
+  const won = r.w === PID, tried = (st.out || {})[PID];
+  if (won) { sfx('win'); buzz([30, 50, 30, 50, 120]); setTimeout(() => burst({ n: 110 }), 200); }
+  const el = mk(`<div class="center">
+    <p class="kick">${r.w ? (won ? '¡LA SACASTE!' : `LA SACÓ ${esc(pName(r.w).toUpperCase())}`) : 'NADIE LA SACÓ'}</p>
+    <div class="nrev">${coverImg(r, 500)}</div>
+    <h1 class="title sm">${esc(r.t || '')}</h1><p class="lead" style="font-size:18px">${esc(r.a || '')}</p>
+    <p class="nscore">${won ? '+1 · ' : tried ? '−1 · ' : ''}Tenés <b>${sc}</b> punto${Math.abs(sc) === 1 ? '' : 's'}</p>
+    ${LOOK}
+  </div>`);
+  return { el };
+}
+
+function scrNEnd() {
+  const el = mk(`<div class="center" id="nend"></div>`);
+  function upd() {
+    const sc = V('sc') || {}, ps = Object.entries(V('players') || {}).filter(([, p]) => p && p.name != null)
+      .sort((a, b) => (sc[b[0]] || 0) - (sc[a[0]] || 0));
+    const me = ps.findIndex(([k]) => k === PID), medal = ['🥇', '🥈', '🥉'];
+    qq(el, '#nend').innerHTML = `<p class="kick">EN UNA NOTA · ${esc(ST().listName || '')}</p>
+      <h1 class="title">${me === 0 ? '¡Ganaste!' : me > 0 ? `Saliste ${me + 1}°` : '¡Terminó!'}</h1>
+      <ol class="nrank">${ps.map(([k, p], j) => `<li class="${k === PID ? 'me' : ''}"><span>${medal[j] || `${j + 1}.`}</span>${avatarSVG(p.av || 0, 40)}<b>${esc(p.name)}</b><em>${sc[k] || 0}</em></li>`).join('')}</ol>
+      <p class="lead">¡Gracias por jugar!</p>
+      <button class="btn ghost" type="button" data-leave>Salir de la sala</button>`;
+  }
+  el.addEventListener('click', e => { if (e.target.closest('[data-leave]')) { buzz(10); lostRoom('Saliste de la sala. ¡Hasta la próxima! 👋', true); } });
+  return { el, update: upd };
+}
 /* ================= figurita (shareable sticker card) ================= */
 const F_UI = '"Bebas Neue", Impact, "Arial Narrow", sans-serif', F_DISP = 'Unbounded, "Arial Black", sans-serif', F_LOGO = '"Rubik Mono One", "Arial Black", sans-serif';
 const F_TXT = 'system-ui, -apple-system, "Segoe UI", Roboto, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';

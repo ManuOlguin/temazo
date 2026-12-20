@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>En una nota · Pantalla</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rubik+Mono+One&family=Unbounded:wght@500..900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<style>
+:root{--bg:#0b0a09;--gold:#f6c026;--line:#e9e2cf;--ink:#f4efe3;--mute:#8d8676;--red:#ff3b3b;--ok:#4fe08a;--disp:Unbounded,"Arial Black",sans-serif;--neon:#2fd6ff;--acc:#2fd6ff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Bebas Neue",Impact,sans-serif;letter-spacing:.04em;overflow:hidden;user-select:none}
+button{font:inherit;letter-spacing:inherit;cursor:pointer;color:inherit}
+.sys{font-family:system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:0}
+.stage{position:fixed;inset:0;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse at 50% -10%,#10242b 0,#0b0a09 60%)}
+.beam{position:absolute;top:-30vh;width:60vw;height:160vh;background:conic-gradient(from 180deg at 50% 0,transparent 0 172deg,rgba(47,214,255,.08) 178deg,rgba(47,214,255,.14) 180deg,rgba(47,214,255,.08) 182deg,transparent 188deg);transform-origin:50% 0;mix-blend-mode:screen;animation:sweep 14s ease-in-out infinite alternate}
+.beam.b1{left:-10vw}.beam.b2{right:-10vw;animation-delay:-7s;filter:hue-rotate(60deg)}
+@keyframes sweep{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+.grain{position:absolute;inset:0;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@media (prefers-reduced-motion:reduce){.beam{animation:none}}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;padding:22px 28px}
+.screen.on{display:flex;animation:enter .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes enter{from{opacity:0;transform:scale(.985)}}
+@keyframes popin{from{transform:scale(.2) rotate(-12deg);opacity:0}}
+.btn{border:2px solid var(--line);background:rgba(0,0,0,.5);color:var(--gold);border-radius:10px;padding:10px 22px;font-size:22px;min-height:48px;transition:.15s}
+.btn:hover{border-color:var(--gold);transform:translateY(-1px)}
+.btn.pri{background:var(--gold);color:#1a1405;border-color:var(--gold);box-shadow:0 0 30px rgba(246,192,38,.35)}
+.btn:disabled{opacity:.4;pointer-events:none}
+.btn:focus-visible,.lcard:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.pill{position:fixed;border:2px solid #3a362e;background:rgba(0,0,0,.55);border-radius:999px;padding:7px 14px;font-size:17px;display:flex;align-items:center;gap:10px;z-index:30;color:var(--line);text-decoration:none}
+.pill:hover{border-color:var(--gold)}
+.sw{width:34px;height:20px;border-radius:999px;background:#555;position:relative;transition:.2s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#eee;transition:.2s}
+.sw.on{background:var(--gold)}.sw.on::after{left:16px}
+
+/* home */
+.brand{margin:clamp(30px,7vh,90px) 0 0;display:flex;flex-direction:column;align-items:center;line-height:1}
+.bz{font-family:"Rubik Mono One",var(--disp);font-size:clamp(70px,10vw,170px);color:#fff;text-shadow:0 0 6px #fff,0 0 22px var(--neon),0 0 50px var(--neon),0 0 110px #2f6bff;animation:neon 6s infinite}
+.bt{font-family:var(--disp);font-weight:800;font-size:clamp(14px,1.6vw,26px);letter-spacing:.3em;padding-left:.3em;margin-top:.6em;color:var(--gold)}
+@keyframes neon{0%,17%,21%,60%,63%,100%{opacity:1}19%,61.5%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){.bz{animation:none}}
+.sub{font-size:24px;color:var(--line);opacity:.85;margin:14px 0 22px;text-align:center}
+.lists{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;width:min(1180px,94vw);overflow:auto;padding:6px;max-height:calc(100vh - 380px)}
+.lcard{border:2px solid #2c4650;border-radius:16px;background:linear-gradient(180deg,rgba(47,214,255,.10),rgba(0,0,0,.55));padding:16px 18px;text-align:left;display:flex;flex-direction:column;gap:4px;color:var(--ink);animation:popin .5s both;position:relative}
+.lcard:hover{border-color:var(--neon);transform:translateY(-2px)}
+.lcard b{font-family:var(--disp);font-weight:800;font-size:22px;letter-spacing:0;color:#fff;line-height:1.1}
+.lcard span{font-size:15px;color:#bcd3da}
+.lcard small{font-size:17px;color:var(--gold)}
+.lcard .used{position:absolute;top:10px;right:12px;font-size:14px;color:var(--mute);border:1px solid #3a362e;border-radius:99px;padding:1px 8px}
+.resume{display:flex;gap:8px;margin-top:18px;width:min(380px,90vw)}
+.resume input{flex:1;font:inherit;font-size:26px;letter-spacing:.3em;text-transform:uppercase;text-align:center;background:#0c0c0c;color:var(--gold);border:2px solid #555;border-radius:10px;min-height:48px}
+#homeMsg{min-height:20px;color:#ff8a8a;font-size:15px;text-align:center;margin-top:8px}
+
+/* lobby */
+#lobby{flex-direction:row;gap:4vw;align-items:stretch;padding:4vh 4vw}
+.joinbox{flex:0 0 auto;width:min(420px,36vw);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
+.joinbox .k{font-size:28px;color:var(--line)}
+.code{font-family:var(--disp);font-weight:800;font-size:clamp(70px,9vw,150px);letter-spacing:.08em;color:var(--gold);text-shadow:0 0 40px rgba(246,192,38,.5);line-height:1}
+.qr{background:#fff;border-radius:16px;padding:10px;width:min(240px,22vw);aspect-ratio:1;box-shadow:0 0 0 6px rgba(47,214,255,.35),0 0 60px rgba(47,214,255,.25)}
+.qr svg{width:100%;height:100%;display:block}
+.url{font-size:20px;color:var(--mute);word-break:break-all}
+.lobbyR{flex:1;display:flex;flex-direction:column;min-height:0}
+.lobbyR h2{font-family:var(--disp);font-weight:800;color:var(--neon);font-size:clamp(30px,3.4vw,50px);margin:0 0 4px;text-shadow:0 0 24px rgba(47,214,255,.45)}
+.rules{font-size:16px;color:#d8d0bd;line-height:1.45;margin:4px 0 14px;max-width:820px}
+.rules b{color:var(--gold);font-weight:600}
+.plist{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px;align-content:start;overflow:auto;padding:6px}
+.pcard{display:flex;flex-direction:column;align-items:center;gap:5px;animation:popin .55s cubic-bezier(.2,1.6,.4,1)}
+.pcard .av{filter:drop-shadow(0 6px 18px rgba(0,0,0,.6))}
+.pcard.off{opacity:.35}
+.pcard .nm{font-size:24px}
+.pcard .ct{font-size:16px;color:var(--mute)}
+.pcard.ready .ct{color:var(--ok)}
+.lobbyfoot{display:flex;align-items:center;justify-content:space-between;gap:16px;border-top:1px solid #2a2720;padding-top:14px;font-size:22px}
+.lobbyfoot b{color:var(--gold);font-weight:400}
+
+/* play */
+#play{padding:18px 26px 80px;flex-direction:row;gap:26px;align-items:stretch}
+.pmain{flex:1;display:flex;flex-direction:column;align-items:center;min-height:0}
+.ptop{display:flex;align-items:center;gap:16px;width:100%}
+.lname{font-family:var(--disp);font-weight:800;font-size:clamp(20px,2vw,30px);color:var(--neon);letter-spacing:0}
+.pnum{font-size:26px;color:var(--line);margin-left:auto}
+.pbar{height:6px;border-radius:9px;background:#1f2a2e;width:100%;margin-top:8px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--neon);transition:width .6s}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;width:100%;min-height:0;position:relative}
+.disc{--sz:min(36vh,30vw);width:var(--sz);height:var(--sz);border-radius:50%;position:relative;display:grid;place-items:center;background:repeating-radial-gradient(circle,#191919 0 2px,#111 2px 5px);box-shadow:0 0 0 3px #222,0 0 80px rgba(47,214,255,.15)}
+.disc::after{content:"?";position:absolute;inset:34%;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#0b0a09 0 9%,var(--neon) 10% 100%);color:#04232c;font-family:var(--disp);font-weight:900;font-size:calc(var(--sz) * .16)}
+.disc.spin{animation:spin 2.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ring{position:absolute;inset:-14px;border-radius:50%;background:conic-gradient(var(--neon) calc(var(--p,0) * 1%),rgba(255,255,255,.07) 0);-webkit-mask:radial-gradient(circle,transparent calc(50% - 7px),#000 calc(50% - 6px));mask:radial-gradient(circle,transparent calc(50% - 7px),#000 calc(50% - 6px))}
+.status{font-size:clamp(30px,3.4vw,54px);color:#fff;text-align:center;line-height:1.05;min-height:1.1em}
+.status small{display:block;font-size:.5em;color:var(--mute);margin-top:6px}
+.sec{font-family:var(--disp);font-weight:800;font-size:clamp(22px,2.4vw,36px);color:var(--neon);letter-spacing:0}
+.turn{display:flex;flex-direction:column;align-items:center;gap:10px}
+.turn .av{width:min(26vh,200px);height:auto;filter:drop-shadow(0 0 30px rgba(246,192,38,.55))}
+.turn .who{font-size:clamp(36px,4vw,64px);color:var(--gold);line-height:1}
+.cd{font-family:var(--disp);font-weight:900;font-size:clamp(40px,5vw,80px);color:#fff;letter-spacing:0;line-height:1}
+.cd.low{color:var(--red);animation:pulse .5s infinite alternate}
+@keyframes pulse{to{transform:scale(1.1)}}
+.queue{display:flex;gap:10px;align-items:center;font-size:20px;color:var(--mute);min-height:44px}
+.queue .av{width:40px;height:40px}
+.miss{position:absolute;top:2%;left:50%;transform:translateX(-50%);background:rgba(60,8,8,.92);border:2px solid var(--red);border-radius:14px;padding:10px 20px;font-size:26px;color:#ffd0d0;text-align:center;white-space:nowrap;animation:shake .45s;z-index:5;max-width:90%;overflow:hidden;text-overflow:ellipsis}
+.miss b{color:#fff;font-weight:400}
+@keyframes shake{20%{transform:translateX(calc(-50% - 10px))}40%{transform:translateX(calc(-50% + 10px))}60%{transform:translateX(calc(-50% - 6px))}80%{transform:translateX(calc(-50% + 4px))}}
+.reveal{display:flex;align-items:center;gap:4vw;animation:enter .6s}
+.reveal img{width:min(40vh,32vw);aspect-ratio:1;border-radius:18px;border:4px solid var(--line);object-fit:cover;box-shadow:0 20px 70px rgba(0,0,0,.6)}
+.reveal .t{font-family:var(--disp);font-weight:800;font-size:clamp(30px,3.6vw,60px);color:#fff;letter-spacing:0;line-height:1.05;max-width:40vw}
+.reveal .a{font-size:clamp(24px,2.4vw,38px);color:var(--line);margin-top:6px}
+.reveal .w{margin-top:22px;display:flex;align-items:center;gap:12px;font-size:clamp(26px,2.6vw,40px);color:var(--ok)}
+.reveal .w.none{color:var(--mute)}
+.reveal .w .av{width:64px;height:64px}
+.board{margin-top:40px;width:min(300px,24vw);display:flex;flex-direction:column;gap:8px;overflow:auto;padding:4px}
+.board h3{margin:0 0 4px;font-size:22px;color:var(--mute);font-weight:400}
+.brow{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;background:rgba(0,0,0,.45);border:2px solid #2a2720;border-radius:12px;padding:5px 10px 5px 5px;transition:.3s}
+.brow .av{width:44px;height:44px}
+.brow .nm{font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brow .nm small{display:block;font-size:14px;color:var(--mute);font-family:system-ui,sans-serif;letter-spacing:0}
+.brow .pt{font-family:var(--disp);font-weight:800;font-size:26px;color:var(--gold);letter-spacing:0}
+.brow.out{opacity:.45}.brow.out .nm small{color:#ff8a8a}
+.brow.now{border-color:var(--gold);box-shadow:0 0 18px rgba(246,192,38,.35)}
+.brow.off{opacity:.3}
+.brow .pt.neg{color:#ff8a8a}
+.hostbar{position:fixed;bottom:16px;right:22px;display:flex;gap:10px;z-index:20}
+
+/* end */
+#end{justify-content:flex-start;gap:14px;padding:30px 28px 84px;overflow:auto}
+#end h2{font-family:var(--disp);font-weight:800;font-size:clamp(34px,4vw,64px);color:var(--gold);margin:0;text-shadow:0 0 30px rgba(246,192,38,.45)}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:24px}
+.pod{display:flex;flex-direction:column;align-items:center;gap:8px;width:min(240px,22vw)}
+.pod .av{width:min(150px,14vw);height:auto}
+.pod .nm{font-size:30px;color:#fff}
+.pod .pt{font-size:22px;color:var(--gold)}
+.pod .blk{width:100%;border-radius:12px 12px 0 0;background:linear-gradient(180deg,var(--gold),#7a5a10);color:#1a1405;font-family:var(--disp);font-weight:800;font-size:54px;display:grid;place-items:center}
+.pod.p1 .blk{height:140px}.pod.p2 .blk{height:100px;background:linear-gradient(180deg,#d9d9d9,#6f6f6f)}.pod.p3 .blk{height:70px;background:linear-gradient(180deg,#d08a4a,#6b3c14)}
+.rest{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;font-size:22px;color:var(--line)}
+.rest span{background:rgba(0,0,0,.45);border:1px solid #2a2720;border-radius:99px;padding:4px 14px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;width:min(1100px,94vw)}
+.fact{border:2px solid #2c4650;border-radius:14px;background:rgba(0,0,0,.5);padding:12px 16px;display:flex;gap:14px;align-items:center;text-align:left}
+.fact img{width:70px;height:70px;border-radius:8px;object-fit:cover}
+.fact .k{font-size:16px;color:var(--mute)}.fact .v{font-size:24px;color:var(--gold);line-height:1.05}.fact .d{font-family:system-ui,sans-serif;letter-spacing:0;font-size:14px;color:#d8d0bd}
+.endbar{position:fixed;bottom:18px;right:22px;display:flex;gap:10px;z-index:20}
+.eclose{border-color:#5a3a3a;color:#ff9a9a}
+.eclose.arm{background:var(--red);border-color:var(--red);color:#fff}
+#toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center}
+.toast{background:rgba(0,0,0,.8);border:2px solid var(--gold);border-radius:999px;padding:6px 16px 6px 6px;display:flex;gap:10px;align-items:center;font-size:20px;animation:enter .4s both}
+.toast .av{width:34px;height:34px}
+canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:45}
+</style>
+</head>
+<body>
+<div class="stage"><div class="beam b1"></div><div class="beam b2"></div><div class="grain"></div></div>
+
+<section class="screen on" id="home">
+  <h1 class="brand" aria-label="En una nota"><span class="bz">EN UNA NOTA</span><span class="bt">TEMAZO · ADIVINÁ EL TEMA</span></h1>
+  <div class="sub" id="homeSub">Elegí una lista. Suena el principio del tema y el primero que lo sabe, aprieta.</div>
+  <div class="lists" id="lists"><div class="sys" style="color:var(--mute)">Cargando listas…</div></div>
+  <div class="resume"><input id="iCode" maxlength="6" placeholder="CÓDIGO" aria-label="Código de sala para retomar"><button class="btn" id="bResume">Retomar</button></div>
+  <div class="sys" id="homeMsg"></div>
+</section>
+
+<section class="screen" id="lobby">
+  <div class="joinbox">
+    <div class="k">Entrá desde tu celu</div>
+    <div class="qr" id="qr"></div>
+    <div class="url sys" id="url"></div>
+    <div class="k" style="margin-top:8px">Código de sala</div>
+    <div class="code" id="code"></div>
+  </div>
+  <div class="lobbyR">
+    <h2 id="lTitle"></h2>
+    <div class="rules sys">La música suena <b>en cada celu</b>, no en esta pantalla (así nadie escucha antes por el stream). Suena el principio del tema: el primero que lo sabe toca <b>¡LA SÉ!</b> y tiene <b>20 segundos</b> para buscarlo y elegirlo. Si acierta, <b>+1</b>. Si erra o no llega, <b>−1</b> y no puede volver a intentar ese tema. Si nadie más apretó, vuelve a sonar desde el principio para los que quedan. A los 15 segundos de tema sin que nadie apriete, se pierde. Gana el que apretó primero según su propio audio.</div>
+    <div class="plist" id="plist"></div>
+    <div class="lobbyfoot"><div id="lobbyInfo"></div><button class="btn pri" id="bStart" disabled>Arrancar</button></div>
+  </div>
+</section>
+
+<section class="screen" id="play">
+  <div class="pmain">
+    <div class="ptop"><span class="lname" id="pList"></span><span class="pnum" id="pNum"></span></div>
+    <div class="pbar"><i id="pProg"></i></div>
+    <div class="center" id="pCenter"></div>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="hostbar"><button class="btn" id="bSkip">Saltar tema</button><button class="btn pri" id="bNext">Siguiente →</button></div>
+</section>
+
+<section class="screen" id="end">
+  <h2>¡Terminó!</h2>
+  <div class="podium" id="podium"></div>
+  <div class="rest" id="rest"></div>
+  <div class="facts" id="facts"></div>
+  <div class="endbar"><button class="btn" id="bAgain">Otra lista</button><button class="btn eclose" id="eClose">Cerrar sala</button></div>
+</section>
+
+<div id="toast"></div><canvas id="fx"></canvas>
+<a class="pill" href="./host.html" id="back" style="top:16px;left:16px">← Temazo</a>
+<button class="pill" id="auto" style="bottom:16px;left:16px" aria-pressed="true"><span class="sw on"></span>Pasar solo</button>
+<button class="pill" id="roomPill" style="top:16px;right:16px;display:none"></button>
+
+<script type="module">
+import {
+  db, ref, R, set, get, update, remove, onValue, serverTimestamp,
+  $, $$, esc, norm, shuffle, store, newCode, CODE_RX, cover, avatarSVG, sfx, watchUpdates, keepAwake
+} from './shared.js?v=261220042739';
+const BUILD = '261220042739'; // set by the publish script, together with version.txt and the import above
+watchUpdates(BUILD);
+keepAwake();
+
+/* ================= rules ================= */
+const LIMIT = 15;        // seconds of song per run; nobody buzzing by then loses the song
+const TURN = 20;         // seconds to find and pick the answer
+const LEAD = 1600;       // ms between telling the phones to play and the shared start
+const GRACE = 700;       // ms to collect buzzes that were pressed at about the same time
+const AUTO_NEXT = 8000;  // ms on the reveal before the next song (when "Pasar solo" is on)
+
+/* ================= state ================= */
+let code = null, ST = {}, P = {}, SC = {}, LIST = null, ORDER = [], OFF = 0, auto = store.get('nota-auto', true);
+const subs = []; let songSubs = [];
+const T = {};            // timers by name
+const now = () => Date.now() + OFF;
+onValue(ref(db, '.info/serverTimeOffset'), s => { OFF = s.val() || 0; });
+const clearT = (...k) => (k.length ? k : Object.keys(T)).forEach(n => { clearTimeout(T[n]); clearInterval(T[n]); delete T[n]; });
+const writeSt = patch => { Object.assign(ST, patch); for (const k in patch) if (patch[k] === null) delete ST[k]; return update(R(code, 'st'), patch); };
+const online = () => Object.entries(P).filter(([, p]) => p && p.on && p.name != null).map(([k]) => k);
+const pName = pid => (P[pid] && P[pid].name) || '¿?';
+const pAv = (pid, s = 40) => avatarSVG(P[pid] ? P[pid].av : 0, s);
+const song = (i = ST.i) => LIST && LIST.songs[ORDER[i]];
+const SCREENS = ['home', 'lobby', 'play', 'end'];
+function show(id) {
+  SCREENS.forEach(s => $('#' + s).classList.toggle('on', s === id));
+  $('#roomPill').style.display = code && id !== 'home' ? 'flex' : 'none';
+  $('#back').style.display = id === 'home' ? 'flex' : 'none';
+  $('#auto').style.display = id === 'play' ? 'flex' : 'none';
+}
+function setAuto(v) { auto = v; store.set('nota-auto', v); $('#auto .sw').classList.toggle('on', v); $('#auto').setAttribute('aria-pressed', v); }
+setAuto(auto);
+$('#auto').onclick = () => { setAuto(!auto); if (auto && ST.step === 'reveal') T.next = setTimeout(nextSong, AUTO_NEXT); else clearT('next'); };
+
+/* ================= answer check ================= */
+// right = same Deezer track, or same title (without "(...)" / " - ...") by an overlapping artist
+const nTit = t => norm(String(t || '').replace(/\s*[([].*$/, '').replace(/\s+-\s+.*$/, '')) || norm(t);
+const arts = a => String(a || '').split(/,|&| y | x | feat\.? | ft\.? | and /i).map(x => norm(x.replace(/^\s*(los|las|la|el|the)\s+/i, ''))).filter(x => x.length > 1);
+function isRight(ans, s) {
+  if (!ans || !s) return false;
+  if (+ans.dz === +s.dz) return true;
+  const ok = [s.t, ...(s.alt || [])].some(t => nTit(t) && nTit(t) === nTit(ans.t));
+  if (!ok) return false;
+  const A = arts(ans.a), B = arts(s.a);
+  return A.some(x => B.some(y => x === y || (x.length > 3 && y.includes(x)) || (y.length > 3 && x.includes(y))));
+}
+
+/* ================= home: pick a list ================= */
+let IDX = {};
+async function loadLists() {
+  try { IDX = (await get(ref(db, 'nidx'))).val() || {}; } catch { IDX = {}; }
+  const used = store.get('nota-used', []);
+  const ids = Object.keys(IDX).sort((a, b) => (used.includes(a) ? 1 : 0) - (used.includes(b) ? 1 : 0) || (IDX[a].o || 0) - (IDX[b].o || 0));
+  $('#lists').innerHTML = ids.length ? ids.map((id, i) => `<button class="lcard" data-l="${id}" style="animation-delay:${i * 50}ms">${used.includes(id) ? '<span class="used sys">ya la jugaron</span>' : ''}<b>${esc(IDX[id].name)}</b><span class="sys">${esc(IDX[id].desc || '')}</span><small>${IDX[id].n || '?'} temas</small></button>`).join('')
+    : '<div class="sys" style="color:var(--mute)">No hay listas cargadas todavía.</div>';
+}
+loadLists();
+let again = null; // set when picking a new list for the same room
+$('#lists').onclick = async e => {
+  const b = e.target.closest('.lcard'); if (!b) return;
+  const id = b.dataset.l; $$('.lcard').forEach(x => x.disabled = true);
+  try {
+    const L = (await get(ref(db, `nl/${id}`))).val();
+    if (!L || !L.songs) throw new Error('lista vacía');
+    const order = shuffle(Object.keys(toArr(L.songs)).map(Number));
+    const info = { created: serverTimestamp(), title: 'En una nota', mode: 'nota', list: id, order };
+    const st = { ph: 'lobby', mode: 'nota', listName: L.name };
+    let c = again;
+    if (c) await update(R(c), { info, st, sc: null, hist: null, ld: null, bz: null, an: null });
+    else {
+      for (let i = 0; i < 6; i++) { c = newCode(); if (!(await get(R(c, 'info'))).exists()) break; }
+      await set(R(c), { info, st });
+    }
+    again = null;
+    enterRoom(c);
+  } catch (err) { $('#homeMsg').textContent = 'No pude abrir la lista: ' + (err.message || err); $$('.lcard').forEach(x => x.disabled = false); }
+};
+$('#iCode').value = store.get('nota-room', '') || '';
+$('#bResume').onclick = async () => {
+  const c = $('#iCode').value.trim().toUpperCase();
+  if (!CODE_RX.test(c)) return $('#homeMsg').textContent = 'Código inválido';
+  const i = (await get(R(c, 'info'))).val();
+  if (!i) return $('#homeMsg').textContent = 'No existe esa sala';
+  if (i.mode !== 'nota') return $('#homeMsg').textContent = 'Esa sala es del Temazo de siempre: retomala desde la otra pantalla';
+  enterRoom(c);
+};
+$('#iCode').onkeydown = e => { if (e.key === 'Enter') $('#bResume').click(); };
+const toArr = v => Array.isArray(v) ? v : Object.values(v || {});
+
+async function enterRoom(c) {
+  code = c; store.set('nota-room', c); $('#homeMsg').textContent = '';
+  $('#roomPill').textContent = 'Sala ' + c;
+  subs.forEach(u => u()); subs.length = 0; stopSong();
+  const snap = (await get(R(c))).val() || {};
+  const info = snap.info || {};
+  LIST = (await get(ref(db, `nl/${info.list}`))).val();
+  if (LIST) LIST.songs = toArr(LIST.songs);
+  ORDER = toArr(info.order);
+  ST = snap.st || { ph: 'lobby' }; SC = snap.sc || {}; P = snap.players || {};
+  let first = true;
+  subs.push(onValue(R(c, 'players'), s => {
+    const old = P; P = s.val() || {};
+    if (!first) Object.keys(P).filter(k => !old[k] && P[k].name).forEach(k => { toast(k, 'entró a la sala'); sfx('join'); });
+    first = false; onPlayers();
+  }));
+  if (ST.ph === 'end') return showEnd();
+  if (ST.ph === 'play') { show('play'); renderPlay(); return loadSong(ST.i || 0); } // resumed: replay the current song
+  showLobby();
+}
+function onPlayers() {
+  if ($('#lobby').classList.contains('on')) renderLobby();
+  if ($('#play').classList.contains('on')) { renderBoard(); checkLoaded(); }
+}
+
+/* ================= lobby ================= */
+function joinURL() { return new URL('./', location.href).href + '?c=' + code; }
+function showLobby() {
+  show('lobby');
+  $('#code').textContent = code;
+  const u = joinURL(); $('#url').textContent = u.replace(/^https?:\/\//, '');
+  try { const q = qrcode(0, 'M'); q.addData(u); q.make(); $('#qr').innerHTML = q.createSvgTag({ cellSize: 6, margin: 1, scalable: true }); } catch { $('#qr').textContent = ''; }
+  $('#lTitle').textContent = 'En una nota · ' + (LIST ? LIST.name : '');
+  renderLobby();
+}
+function renderLobby() {
+  const ids = Object.keys(P).filter(k => P[k].name != null).sort((a, b) => (P[a].at || 0) - (P[b].at || 0));
+  const have = new Set($$('#plist .pcard').map(e => e.dataset.p));
+  $('#plist').innerHTML = ids.map(id => { const p = P[id], ok = p.snd;
+    return `<div class="pcard ${ok ? 'ready' : ''} ${p.on ? '' : 'off'}" data-p="${id}" style="${have.has(id) ? 'animation:none' : ''}">${avatarSVG(p.av, 100)}<div class="nm">${esc(p.name)}</div><div class="ct">${ok ? '🔊 Sonido listo' : '🔇 Falta activar el sonido'}</div></div>`; }).join('')
+    || '<div class="sys" style="color:var(--mute);font-size:18px">Todavía no entró nadie…</div>';
+  const n = ids.length, s = ids.filter(id => P[id].snd).length;
+  $('#lobbyInfo').innerHTML = `<b>${n}</b> jugador${n === 1 ? '' : 'es'} · <b>${s}</b> con sonido · <b>${LIST ? LIST.songs.length : 0}</b> temas`;
+  $('#bStart').disabled = !n;
+}
+$('#bStart').onclick = async () => {
+  $('#bStart').disabled = true;
+  const used = store.get('nota-used', []); const id = (await get(R(code, 'info/list'))).val();
+  if (id && !used.includes(id)) store.set('nota-used', [...used, id]);
+  SC = {}; await update(R(code), { sc: null, hist: null });
+  show('play'); loadSong(0);
+};
+
+/* ================= one song ================= */
+let BZ = {}, AN = {}, LD = {}, firstBuzzAt = 0;
+function stopSong() { clearT(); songSubs.forEach(u => u()); songSubs = []; }
+async function loadSong(i) {
+  stopSong();
+  BZ = {}; AN = {}; LD = {}; firstBuzzAt = 0;
+  const s = song(i), nx = song(i + 1);
+  if (!s) return finish();
+  await writeSt({ ph: 'play', i, n: ORDER.length, clip: s.c, nclip: nx ? nx.c : null, step: 'load', run: 0, at: null, q: null, qi: null, turn: null, out: null, last: null, res: null, pause: null });
+  songSubs.push(onValue(R(code, `ld/${i}`), x => { LD = x.val() || {}; checkLoaded(); renderBoard(); }));
+  songSubs.push(onValue(R(code, `an/${i}`), x => { AN = x.val() || {}; onAnswer(); }));
+  T.load = setTimeout(() => { if (ST.step === 'load') startRun(0); }, 9000); // slow phones join late
+  renderPlay();
+}
+function checkLoaded() {
+  if (ST.step !== 'load') return;
+  const on = online();
+  if (on.length && on.every(p => LD[p])) startRun(0);
+}
+async function startRun(r) {
+  clearT('load', 'run', 'grace');
+  const at = now() + LEAD;
+  firstBuzzAt = 0;
+  await writeSt({ step: 'play', run: r, at, q: null, qi: null, turn: null });
+  songSubs.push(onValue(R(code, `bz/${ST.i}/${r}`), x => { BZ = x.val() || {}; onBuzz(r); }));
+  // nobody buzzed during the whole run (a little grace for buzzes still in flight)
+  T.run = setTimeout(() => { if (ST.step === 'play' && ST.run === r && !Object.keys(BZ).length) lostSong(); }, at + LIMIT * 1000 + 1500 - now());
+  renderPlay();
+}
+function onBuzz(r) {
+  if (ST.run !== r) return;
+  const ids = Object.keys(BZ).filter(p => !(ST.out || {})[p]);
+  if (!ids.length) return;
+  if (ST.step === 'play' && !firstBuzzAt) {
+    firstBuzzAt = Date.now(); sfx('veto');
+    // stop the song on every phone right away, then wait a moment for near-simultaneous buzzes
+    writeSt({ step: 'stop' });
+    T.grace = setTimeout(() => {
+      const q = Object.keys(BZ).filter(p => !(ST.out || {})[p]).sort((a, b) => BZ[a] - BZ[b]);
+      giveTurn(q, 0);
+    }, GRACE);
+    renderPlay();
+  } else if (ST.step === 'turn' && ST.q) {
+    // late arrivals join the queue in order of when they pressed (never ahead of who is answering)
+    const q = toArr(ST.q), done = q.slice(0, ST.qi + 1), rest = new Set(q.slice(ST.qi + 1));
+    ids.filter(p => !q.includes(p)).forEach(p => rest.add(p));
+    const nq = [...done, ...[...rest].sort((a, b) => BZ[a] - BZ[b])];
+    if (nq.length !== q.length) { writeSt({ q: nq }); renderPlay(); }
+  }
+}
+async function giveTurn(q, k) {
+  clearT('turn', 'grace');
+  while (k < q.length && (ST.out || {})[q[k]]) k++;
+  if (k >= q.length) return afterMiss();
+  const p = q[k], until = now() + TURN * 1000;
+  await writeSt({ step: 'turn', q, qi: k, turn: { p, until, pos: BZ[p] ?? null } });
+  T.turn = setTimeout(() => judge(p, null), until + 900 - now());
+  renderPlay(); turnClock();
+}
+function onAnswer() {
+  if (ST.step !== 'turn' || !ST.turn) return;
+  const p = ST.turn.p; if (AN[p]) judge(p, AN[p]);
+}
+let judging = false;
+async function judge(p, ans) {
+  if (judging || ST.step !== 'turn' || !ST.turn || ST.turn.p !== p) return;
+  judging = true; clearT('turn', 'clock');
+  try {
+    const s = song(), ok = isRight(ans, s);
+    const tries = toArr((await get(R(code, `hist/${ST.i}/tries`))).val());
+    tries.push({ p, ok, t: ans ? ans.t || '' : '', a: ans ? ans.a || '' : '', pos: ST.turn.pos ?? null });
+    SC[p] = (SC[p] || 0) + (ok ? 1 : -1);
+    await update(R(code), { [`sc/${p}`]: SC[p], [`hist/${ST.i}/tries`]: tries });
+    if (ok) return reveal(p, ST.turn.pos);
+    sfx('out');
+    const out = Object.assign({}, ST.out, { [p]: true });
+    await writeSt({ out, last: { p, t: ans ? ans.t || '' : '', a: ans ? ans.a || '' : '', to: !ans, at: now() }, turn: null, step: 'miss' });
+    renderPlay();
+    T.miss = setTimeout(() => giveTurn(toArr(ST.q), (ST.qi || 0) + 1), 2600);
+  } finally { judging = false; }
+}
+function afterMiss() {
+  const left = online().filter(p => !(ST.out || {})[p]);
+  if (!left.length) return lostSong();
+  startRun((ST.run || 0) + 1); // nobody else in line: the song starts over for the ones still in
+}
+async function lostSong() { await reveal(null, null); }
+async function reveal(w, pos) {
+  clearT('run', 'turn', 'grace', 'miss', 'clock', 'load');
+  const s = song();
+  await writeSt({ step: 'reveal', turn: null, res: { w, dz: s.dz, t: s.t, a: s.a, al: s.al || '' } });
+  await update(R(code, `hist/${ST.i}`), { w, pos: pos ?? null, sid: ORDER[ST.i] });
+  if (w) { sfx('win'); burst(120); } else sfx('reveal');
+  renderPlay();
+  if (auto) T.next = setTimeout(nextSong, AUTO_NEXT);
+}
+function nextSong() { clearT('next'); if ((ST.i || 0) + 1 >= ORDER.length) finish(); else loadSong((ST.i || 0) + 1); }
+$('#bNext').onclick = () => { if (ST.step === 'reveal') nextSong(); };
+$('#bSkip').onclick = () => { if (ST.step !== 'reveal') lostSong(); };
+
+/* ================= play screen ================= */
+function turnClock() {
+  clearT('clock');
+  const tick = () => {
+    const el = $('#cd'); if (!el || !ST.turn) return clearT('clock');
+    const s = Math.max(0, Math.ceil((ST.turn.until - now()) / 1000));
+    if (el.textContent !== String(s)) { el.textContent = s; el.classList.toggle('low', s <= 5); if (s <= 5 && s > 0) sfx('tick'); }
+  };
+  tick(); T.clock = setInterval(tick, 200);
+}
+function runClock() {
+  clearT('rclock');
+  const tick = () => {
+    const disc = $('#disc'), ring = $('#ring'), sec = $('#sec');
+    if (!disc || ST.step !== 'play') return clearT('rclock');
+    const t = (now() - ST.at) / 1000;
+    if (t < 0) { sec.textContent = `Arranca en ${Math.ceil(-t)}…`; return; }
+    disc.classList.add('spin');
+    ring.style.setProperty('--p', Math.min(100, t / LIMIT * 100).toFixed(1));
+    sec.textContent = `${Math.min(LIMIT, Math.floor(t))} s`;
+  };
+  tick(); T.rclock = setInterval(tick, 100);
+}
+function renderPlay() {
+  const i = ST.i || 0, n = ORDER.length, st = ST.step;
+  $('#pList').textContent = LIST ? LIST.name : '';
+  $('#pNum').textContent = `Tema ${i + 1} de ${n}`;
+  $('#pProg').style.width = `${(i + (st === 'reveal' ? 1 : 0)) / n * 100}%`;
+  $('#bNext').style.display = st === 'reveal' ? '' : 'none';
+  $('#bSkip').style.display = st === 'reveal' ? 'none' : '';
+  const c = $('#pCenter'), q = toArr(ST.q), qi = ST.qi || 0;
+  const missHTML = ST.last && st === 'miss' ? `<div class="miss">${pAv(ST.last.p, 30)} <b>${esc(pName(ST.last.p))}</b> ${ST.last.to ? 'no llegó a tiempo' : `dijo «${esc(ST.last.t)}» · ${esc(ST.last.a)}`} · −1</div>` : '';
+  const disc = (txt, small = '') => `${missHTML}<div class="disc" id="disc"><div class="ring" id="ring"></div></div><div class="sec" id="sec"></div><div class="status">${txt}${small ? `<small>${small}</small>` : ''}</div>`;
+  if (st === 'load') c.innerHTML = disc('Preparando el tema…', 'Cargando en los celus');
+  else if (st === 'play') { const outN = Object.keys(ST.out || {}).length;
+    c.innerHTML = disc((ST.run || 0) ? 'Otra vez desde el principio' : '¡Escuchen!', outN ? `Juegan los que no erraron (${online().filter(p => !(ST.out || {})[p]).length})` : 'El que lo sabe, aprieta ¡LA SÉ!'); runClock(); }
+  else if (st === 'stop') c.innerHTML = disc('¡Alguien apretó!');
+  else if (st === 'miss') c.innerHTML = disc(q.slice(qi + 1).some(p => !(ST.out || {})[p]) ? 'Pasa al siguiente…' : 'Nadie más apretó…');
+  else if (st === 'turn' && ST.turn) {
+    const p = ST.turn.p, rest = q.slice(qi + 1).filter(x => !(ST.out || {})[x]);
+    c.innerHTML = `${missHTML}<div class="turn">${pAv(p, 200)}<div class="who">${esc(pName(p))}</div><div class="status" style="font-size:clamp(22px,2.2vw,34px)">está respondiendo${ST.turn.pos != null ? ` · apretó a los ${ST.turn.pos.toFixed(1).replace('.', ',')} s` : ''}</div><div class="cd" id="cd"></div></div>
+      <div class="queue">${rest.length ? `Después: ${rest.map(x => pAv(x, 40) + esc(pName(x))).join(' · ')}` : ''}</div>`;
+    turnClock();
+  } else if (st === 'reveal' && ST.res) {
+    const r = ST.res;
+    c.innerHTML = `<div class="reveal"><img src="${cover(r.al, 500)}" alt=""><div><div class="t">${esc(r.t)}</div><div class="a">${esc(r.a)}</div>
+      ${r.w ? `<div class="w">${pAv(r.w, 64)} ¡${esc(pName(r.w))} la sacó! +1</div>` : '<div class="w none">Nadie la sacó 😶</div>'}</div></div>`;
+  }
+  renderBoard();
+}
+function renderBoard() {
+  if (!$('#play').classList.contains('on')) return;
+  const ids = Object.keys(P).filter(k => P[k].name != null).sort((a, b) => (SC[b] || 0) - (SC[a] || 0) || (P[a].at || 0) - (P[b].at || 0));
+  const out = ST.out || {}, turn = ST.turn && ST.turn.p;
+  $('#board').innerHTML = `<h3>Puntos</h3>` + ids.map(id => {
+    const p = P[id], s = SC[id] || 0;
+    const note = !p.on ? 'desconectado' : out[id] ? 'erró este tema' : ST.step === 'load' && !LD[id] ? 'cargando…' : !p.snd ? 'sin sonido' : '';
+    return `<div class="brow ${out[id] ? 'out' : ''} ${id === turn ? 'now' : ''} ${p.on ? '' : 'off'}">${pAv(id, 44)}<div class="nm">${esc(p.name)}${note ? `<small>${note}</small>` : ''}</div><div class="pt ${s < 0 ? 'neg' : ''}">${s}</div></div>`;
+  }).join('');
+}
+
+/* ================= end ================= */
+async function finish() { stopSong(); await writeSt({ ph: 'end', step: null, turn: null, at: null }); showEnd(); }
+async function showEnd() {
+  stopSong(); show('end');
+  const [hs, ss] = await Promise.all([get(R(code, 'hist')), get(R(code, 'sc'))]);
+  const H = toArr(hs.val()); SC = ss.val() || SC;
+  const ids = Object.keys(P).filter(k => P[k].name != null).sort((a, b) => (SC[b] || 0) - (SC[a] || 0));
+  const top = ids.slice(0, 3), ord = [1, 0, 2].filter(k => top[k]);
+  $('#podium').innerHTML = ord.map(k => `<div class="pod p${k + 1}">${pAv(top[k], 150)}<div class="nm">${esc(pName(top[k]))}</div><div class="pt">${SC[top[k]] || 0} punto${Math.abs(SC[top[k]] || 0) === 1 ? '' : 's'}</div><div class="blk">${k + 1}</div></div>`).join('');
+  $('#rest').innerHTML = ids.slice(3).map((id, k) => `<span>${k + 4}. ${esc(pName(id))} · ${SC[id] || 0}</span>`).join('');
+  // facts
+  const F = [], songs = LIST ? LIST.songs : [];
+  const wins = H.filter(h => h && h.w);
+  const fastest = wins.filter(h => h.pos != null).sort((a, b) => a.pos - b.pos)[0];
+  if (fastest) { const s = songs[fastest.sid] || {}; F.push({ img: cover(s.al, 150), k: 'La más rápida', v: `${pName(fastest.w)} en ${fastest.pos.toFixed(1).replace('.', ',')} s`, d: `${s.t} · ${s.a}` }); }
+  const tries = {}; H.forEach(h => toArr(h && h.tries).forEach(t => { tries[t.p] = tries[t.p] || { ok: 0, bad: 0 }; tries[t.p][t.ok ? 'ok' : 'bad']++; }));
+  const brave = Object.entries(tries).sort((a, b) => (b[1].ok + b[1].bad) - (a[1].ok + a[1].bad))[0];
+  if (brave) F.push({ k: 'El más arriesgado', v: pName(brave[0]), d: `Apretó ${brave[1].ok + brave[1].bad} veces (${brave[1].ok} bien, ${brave[1].bad} mal)` });
+  const nadie = H.filter(h => h && !h.w);
+  if (nadie.length) { const s = songs[nadie[0].sid] || {}; F.push({ img: cover(s.al, 150), k: 'Nadie la sacó', v: `${nadie.length} tema${nadie.length === 1 ? '' : 's'}`, d: `Por ejemplo: ${s.t} · ${s.a}` }); }
+  const funny = H.flatMap(h => toArr(h && h.tries).filter(t => !t.ok && t.t).map(t => ({ ...t, sid: h.sid })))[0];
+  if (funny) { const s = songs[funny.sid] || {}; F.push({ k: 'Respuesta de la noche', v: `«${funny.t}»`, d: `${pName(funny.p)}, cuando sonaba ${s.t}` }); }
+  $('#facts').innerHTML = F.map(f => `<div class="fact">${f.img ? `<img src="${f.img}" alt="">` : ''}<div><div class="k">${esc(f.k)}</div><div class="v">${esc(f.v)}</div><div class="d">${esc(f.d)}</div></div></div>`).join('');
+  burst(160); sfx('win');
+}
+$('#bAgain').onclick = () => { again = code; stopSong(); show('home'); $('#homeSub').textContent = `Elegí la próxima lista: siguen todos en la sala ${code}.`; loadLists(); };
+let closeArm = 0;
+$('#eClose').onclick = async () => {
+  const b = $('#eClose');
+  if (Date.now() > closeArm) { closeArm = Date.now() + 3000; b.classList.add('arm'); b.textContent = '¿Seguro? Tocá de nuevo'; setTimeout(() => { if (Date.now() > closeArm) { b.classList.remove('arm'); b.textContent = 'Cerrar sala'; } }, 3100); return; }
+  closeArm = 0;
+  await writeSt({ closed: true });
+  stopSong(); subs.forEach(u => u()); subs.length = 0;
+  store.set('nota-room', ''); $('#iCode').value = ''; code = null; again = null;
+  b.classList.remove('arm'); b.textContent = 'Cerrar sala';
+  $('#homeSub').textContent = 'Elegí una lista. Suena el principio del tema y el primero que lo sabe, aprieta.';
+  show('home'); loadLists();
+};
+$('#roomPill').onclick = () => { stopSong(); show('home'); loadLists(); };
+
+/* ================= toasts, confetti ================= */
+function toast(pid, txt) {
+  const t = document.createElement('div'); t.className = 'toast';
+  t.innerHTML = `${P[pid] ? avatarSVG(P[pid].av, 34) : ''}<span><b style="color:var(--gold);font-weight:400">${esc(pName(pid))}</b> ${esc(txt)}</span>`;
+  $('#toast').appendChild(t); setTimeout(() => t.remove(), 3200);
+}
+const fx = $('#fx'), ctx = fx.getContext('2d'); let parts = [], fxOn = false;
+function burst(n) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  fx.width = innerWidth; fx.height = innerHeight;
+  const cols = ['#f6c026', '#2fd6ff', '#ff4d6d', '#4fe08a', '#ffffff'];
+  for (let i = 0; i < n; i++) parts.push({ x: innerWidth / 2 + (Math.random() - .5) * innerWidth * .6, y: innerHeight * .35, vx: (Math.random() - .5) * 14, vy: -Math.random() * 14 - 4, s: 5 + Math.random() * 7, r: Math.random() * 6, vr: (Math.random() - .5) * .3, c: cols[Math.random() * cols.length | 0], l: 120 + Math.random() * 60 });
+  if (!fxOn) { fxOn = true; requestAnimationFrame(tick); }
+}
+function tick() {
+  ctx.clearRect(0, 0, fx.width, fx.height);
+  parts = parts.filter(p => p.l-- > 0 && p.y < fx.height + 40);
+  for (const p of parts) { p.vy += .35; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); ctx.restore(); }
+  if (parts.length) requestAnimationFrame(tick); else { fxOn = false; ctx.clearRect(0, 0, fx.width, fx.height); }
+}
+</script>
+</body>
+</html>
