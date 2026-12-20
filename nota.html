@@ -213,14 +213,14 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:45}
 import {
   db, ref, R, set, get, update, remove, onValue, serverTimestamp,
   $, $$, esc, norm, shuffle, store, newCode, CODE_RX, cover, avatarSVG, sfx, watchUpdates, keepAwake
-} from './shared.js?v=261220073054';
-const BUILD = '261220073054'; // set by the publish script, together with version.txt and the import above
+} from './shared.js?v=261220183256';
+const BUILD = '261220183256'; // set by the publish script, together with version.txt and the import above
 watchUpdates(BUILD);
 keepAwake();
 
 /* ================= rules ================= */
 const LIMIT = 15;        // seconds of song per run; nobody buzzing by then loses the song
-const TURN = 10;         // seconds to find and pick the answer
+const TURN = 15;         // seconds to find and pick the answer
 const LEAD = 1600;       // ms between telling the phones to play and the shared start
 const GRACE = 700;       // ms to collect buzzes that were pressed at about the same time
 const AUTO_NEXT = 8000;  // ms on the reveal before the next song (when "Pasar solo" is on)

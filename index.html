@@ -467,8 +467,8 @@ import {
   db, R, ref, set, get, update, remove, push, onValue, onDisconnect, runTransaction, serverTimestamp,
   $, $$, esc, norm, store, myId, CODE_RX, GENRES, GENRE_COLOR, EMOJIS, cover, searchSongs, AVATARS, avatarSVG, avatarURL, sfx,
   watchUpdates, keepAwake
-} from './shared.js?v=261220073054';
-const BUILD = '261220073054'; // set by the publish script, together with version.txt and the import above
+} from './shared.js?v=261220183256';
+const BUILD = '261220183256'; // set by the publish script, together with version.txt and the import above
 
 /* ================= state ================= */
 const PID = myId();
@@ -1536,8 +1536,8 @@ function scrNLobby() {
     const room = nRoom();
     qq(el, '#nlt').textContent = ST().listName || '';
     qq(el, '#nwhere').innerHTML = room
-      ? 'Va a sonar el principio de cada tema <b>en la pantalla grande</b>. Si lo sabés, tocá <b>¡LA SÉ!</b> en tu celu y tenés <b>10 segundos</b> para buscarlo y elegirlo.'
-      : 'Va a sonar el principio de cada tema <b>en tu celu</b>. Si lo sabés, tocá <b>¡LA SÉ!</b> y tenés <b>10 segundos</b> para buscarlo y elegirlo.';
+      ? 'Va a sonar el principio de cada tema <b>en la pantalla grande</b>. Si lo sabés, tocá <b>¡LA SÉ!</b> en tu celu y tenés <b>15 segundos</b> para buscarlo y elegirlo.'
+      : 'Va a sonar el principio de cada tema <b>en tu celu</b>. Si lo sabés, tocá <b>¡LA SÉ!</b> y tenés <b>15 segundos</b> para buscarlo y elegirlo.';
     qq(el, '#nvol').hidden = room;
     qq(el, '#nok').hidden = room || !nRunning();
     const ps = Object.entries(V('players') || {}).filter(([, p]) => p && p.name != null).sort((a, b) => (a[1].at || 0) - (b[1].at || 0));
@@ -1607,7 +1607,7 @@ function scrNPlay() {
 }
 
 function scrNAnswer() {
-  const st0 = ST(), i0 = st0.i, until = st0.turn ? st0.turn.until : nNow() + 10000;
+  const st0 = ST(), i0 = st0.i, until = st0.turn ? st0.turn.until : nNow() + 15000;
   buzz([60, 40, 60]); sfx('reveal');
   const el = mk(`<div class="body">
     <p class="kick" style="text-align:center">¡TE TOCA!</p><h1 class="title sm">¿Qué tema es?</h1>
